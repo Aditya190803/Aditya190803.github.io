@@ -1,0 +1,20 @@
+{
+  "name": "Kora Coffee House",
+  "tagline": "Slow coffee, quick smiles. Bandra West since 2019.",
+  "address": "12 Example Lane, Bandra West, Mumbai (fictional address)",
+  "phone": "+91 00000 00000",
+  "hours": [
+    { "day": "Monday", "open": "08:00", "close": "20:00" },
+    { "day": "Tuesday", "open": "08:00", "close": "20:00" },
+    { "day": "Wednesday", "open": "08:00", "close": "20:00" },
+    { "day": "Thursday", "open": "08:00", "close": "22:00" },
+    { "day": "Friday", "open": "08:00", "close": "23:00" },
+    { "day": "Saturday", "open": "09:00", "close": "23:00" },
+    { "day": "Sunday", "open": "09:00", "close": "18:00" }
+  ],
+  "events": [
+    { "date": "2027-01-09", "title": "Latte art jam", "body": "Bring your own milk jug. Our baristas judge, the crowd votes." },
+    { "date": "2027-01-17", "title": "Home brewing 101", "body": "A 90-minute class on pour-over and French press. 12 seats." },
+    { "date": "2027-01-24", "title": "Sunday sketch club", "body": "Pencils, paper and filter kaapi on the house for the first hour." }
+  ]
+}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Book a visit · Pearl Lane Dental (demo)</title>
+  <meta name="description" content="Demo appointment booking for Pearl Lane Dental, a fictional clinic. Built by Aditya Mer as a portfolio concept." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0f5c63" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared.css" />
+  <link rel="stylesheet" href="book.css" />
+</head>
+<body>
+  <div class="demo-bar" role="note">Demo by <a href="https://www.adityamer.dev/work/pearl-lane-dental">Aditya Mer</a>. Pearl Lane Dental, its dentists and its patients are fictional. Bookings stay in your browser.</div>
+  <header class="top">
+    <a class="logo" href="./"><img src="assets/favicon.svg" alt="" width="30" height="30" />Pearl Lane Dental</a>
+    <nav aria-label="Main"><a href="./" aria-current="page">Book a visit</a><a href="desk.html">Front desk</a></nav>
+  </header>
+  <main class="book">
+    <section class="intro">
+      <h1>Book a visit in under a minute.</h1>
+      <p class="muted">Pick what you need, choose a dentist and a time that's actually free. No calls, no waiting on hold.</p>
+      <ol class="steps" aria-label="Booking steps"><li data-step="1" class="on">Treatment</li><li data-step="2">Dentist and time</li><li data-step="3">Your details</li></ol>
+    </section>
+
+    <form id="book" class="panel" novalidate>
+      <fieldset id="s1" class="step-box">
+        <legend>1. What do you need?</legend>
+        <div class="cards" id="services"></div>
+      </fieldset>
+
+      <fieldset id="s2" class="step-box" disabled>
+        <legend>2. Dentist and time</legend>
+        <div class="dentists" id="dentists"></div>
+        <div class="days" id="days" role="group" aria-label="Day"></div>
+        <div class="slots" id="slots" role="group" aria-label="Time" aria-live="polite"></div>
+      </fieldset>
+
+      <fieldset id="s3" class="step-box" disabled>
+        <legend>3. Your details</legend>
+        <div class="two">
+          <label>Full name<input name="patient" autocomplete="name" required /></label>
+          <label>Mobile<input name="phone" type="tel" autocomplete="tel" required /></label>
+        </div>
+        <label class="check"><input type="checkbox" name="first" /> This is my first visit</label>
+        <div class="summary" id="summary"></div>
+        <button class="btn" type="submit">Confirm booking</button>
+        <p class="form-msg" id="msg" role="status"></p>
+      </fieldset>
+    </form>
+
+    <section id="confirmed" class="panel confirmed" hidden tabindex="-1" aria-labelledby="ok-h">
+      <h2 id="ok-h">You're booked</h2>
+      <p id="ok-text"></p>
+      <div class="row"><a class="btn" id="ics" download="pearl-lane-visit.ics">Add to calendar</a><button class="btn btn-line" id="again" type="button">Book another visit</button></div>
+      <p class="muted small">A real clinic would send a WhatsApp reminder the day before. This demo sends nothing.</p>
+    </section>
+  </main>
+  <script type="module" src="book.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "updated": "2026-12-15",
+  "sections": [
+    {
+      "id": "coffee",
+      "name": "Coffee",
+      "items": [
+        { "name": "Filter kaapi", "desc": "South Indian decoction, frothed with hot milk.", "price": 140, "tags": ["signature"] },
+        { "name": "Flat white", "desc": "Double ristretto, silky milk. Single-estate Chikmagalur beans.", "price": 220 },
+        { "name": "Cold brew tonic", "desc": "18-hour cold brew over tonic and orange peel.", "price": 260, "tags": ["iced"] },
+        { "name": "Jaggery cortado", "desc": "Espresso cut with warm milk, sweetened with palm jaggery.", "price": 210, "tags": ["signature"] },
+        { "name": "Pour-over of the week", "desc": "Ask the counter which estate is on today.", "price": 280 }
+      ]
+    },
+    {
+      "id": "tea",
+      "name": "Tea & more",
+      "items": [
+        { "name": "Cutting masala chai", "desc": "Ginger, cardamom and a pinch of black pepper.", "price": 90 },
+        { "name": "Kokum cooler", "desc": "Kokum, lime and soda. Very Konkan, very cold.", "price": 160, "tags": ["iced", "vegan"] },
+        { "name": "Hot chocolate", "desc": "70% dark from a Kerala bean-to-bar maker.", "price": 240 }
+      ]
+    },
+    {
+      "id": "food",
+      "name": "All-day food",
+      "items": [
+        { "name": "Akuri on sourdough", "desc": "Parsi-style spiced scrambled eggs, house sourdough.", "price": 320, "tags": ["signature"] },
+        { "name": "Mushroom chilli toast", "desc": "Garlic mushrooms, chilli butter, spring onion.", "price": 290, "tags": ["veg"] },
+        { "name": "Poha bowl", "desc": "Flattened rice, peanuts, curry leaves, pomegranate.", "price": 220, "tags": ["vegan"] },
+        { "name": "Banana bread", "desc": "Toasted, with salted butter.", "price": 180, "tags": ["veg"] },
+        { "name": "Cardamom bun", "desc": "Baked every morning. Gone by noon.", "price": 150, "tags": ["veg", "signature"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kora Coffee House · Bandra West (demo)</title>
+  <meta name="description" content="Demo website for Kora Coffee House, a fictional café in Bandra West, Mumbai. Built by Aditya Mer as a portfolio concept." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1f3a2e" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"Kora Coffee House (demo)","servesCuisine":"Coffee, Indian breakfast","priceRange":"₹₹","address":{"@type":"PostalAddress","addressLocality":"Mumbai","addressCountry":"IN"}}
+  </script>
+</head>
+<body>
+  <div class="demo-bar" role="note">
+    Demo project by <a href="https://www.adityamer.dev/work/kora-coffee-house">Aditya Mer</a>. Kora Coffee House is a fictional business, and nothing on this page is sent anywhere.
+  </div>
+
+  <header class="top">
+    <a class="logo" href="#home" aria-label="Kora Coffee House, home">
+      <img src="assets/favicon.svg" alt="" width="34" height="34" />
+      <span>Kora</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#menu">Menu</a>
+      <a href="#events">Events</a>
+      <a href="#visit">Visit</a>
+    </nav>
+    <a class="btn btn-small" href="#book">Book a table</a>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="status" id="open-status" aria-live="polite">Checking today's hours…</p>
+        <h1>Slow coffee,<br /><em>quick smiles.</em></h1>
+        <p class="lead" id="tagline"></p>
+        <div class="hero-actions">
+          <a class="btn" href="#book">Book a table</a>
+          <a class="btn btn-ghost" href="#menu">See the menu</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 400 400" class="cup">
+          <circle cx="200" cy="200" r="190" fill="#e9d8bf" />
+          <circle cx="200" cy="200" r="150" fill="#c2643d" opacity=".18" />
+          <ellipse cx="200" cy="230" rx="118" ry="30" fill="#1f3a2e" opacity=".18" />
+          <path d="M110 150h160v60a80 80 0 0 1-160 0z" fill="#f7efe3" stroke="#1f3a2e" stroke-width="6" />
+          <path d="M270 165h18a26 26 0 0 1 0 52h-22" fill="none" stroke="#1f3a2e" stroke-width="6" />
+          <ellipse cx="190" cy="150" rx="80" ry="14" fill="#6b3f26" stroke="#1f3a2e" stroke-width="6" />
+          <path class="steam" d="M160 120c-12-18 12-26 0-46" fill="none" stroke="#1f3a2e" stroke-width="5" stroke-linecap="round" />
+          <path class="steam s2" d="M195 115c-12-18 12-26 0-46" fill="none" stroke="#1f3a2e" stroke-width="5" stroke-linecap="round" />
+          <path class="steam s3" d="M230 120c-12-18 12-26 0-46" fill="none" stroke="#1f3a2e" stroke-width="5" stroke-linecap="round" />
+        </svg>
+      </div>
+    </section>
+
+    <section class="menu" id="menu" aria-labelledby="menu-h">
+      <div class="sec-head">
+        <h2 id="menu-h">Menu</h2>
+        <p class="muted" id="menu-updated"></p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Menu sections" id="menu-tabs"></div>
+      <div class="filters" role="group" aria-label="Dietary filter" id="menu-filters">
+        <button type="button" class="chip" aria-pressed="true" data-tag="all">Everything</button>
+        <button type="button" class="chip" aria-pressed="false" data-tag="veg">Vegetarian</button>
+        <button type="button" class="chip" aria-pressed="false" data-tag="vegan">Vegan</button>
+        <button type="button" class="chip" aria-pressed="false" data-tag="signature">House favourites</button>
+      </div>
+      <ul class="items" id="menu-items" role="tabpanel" aria-live="polite"></ul>
+    </section>
+
+    <section class="events" id="events" aria-labelledby="events-h">
+      <div class="sec-head">
+        <h2 id="events-h">What's on</h2>
+        <p class="muted">Small events, mostly free, always with coffee.</p>
+      </div>
+      <ol class="event-list" id="event-list"></ol>
+    </section>
+
+    <section class="book" id="book" aria-labelledby="book-h">
+      <div>
+        <h2 id="book-h">Book a table</h2>
+        <p class="muted">Walk-ins are always welcome. Book ahead for groups of four or more, or for weekend brunch.</p>
+      </div>
+      <form id="book-form" novalidate>
+        <div class="row">
+          <label>Name<input name="name" autocomplete="name" required /></label>
+          <label>Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9+ ]{10,15}" /></label>
+        </div>
+        <div class="row">
+          <label>Date<input name="date" type="date" required /></label>
+          <label>Time<select name="time" required></select></label>
+          <label>Guests<input name="guests" type="number" min="1" max="12" value="2" required /></label>
+        </div>
+        <label>Anything we should know?<textarea name="note" rows="3" placeholder="High chair, birthday, a quiet corner…"></textarea></label>
+        <button class="btn" type="submit">Request booking</button>
+        <p class="form-msg" id="form-msg" role="status"></p>
+      </form>
+    </section>
+
+    <section class="visit" id="visit" aria-labelledby="visit-h">
+      <div>
+        <h2 id="visit-h">Visit</h2>
+        <p id="address"></p>
+        <p class="muted">Two minutes from the bus stop. Bicycle parking out front.</p>
+      </div>
+      <table class="hours" aria-label="Opening hours"><tbody id="hours"></tbody></table>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>© <span id="year"></span> Kora Coffee House. A fictional café.</p>
+    <p>Concept site designed and built by <a href="https://www.adityamer.dev">Aditya Mer</a>.</p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

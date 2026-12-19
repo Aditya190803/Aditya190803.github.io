@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Front desk · Pearl Lane Dental (demo)</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared.css" />
+  <link rel="stylesheet" href="desk.css" />
+</head>
+<body>
+  <div class="demo-bar" role="note">Demo by <a href="https://www.adityamer.dev/work/pearl-lane-dental">Aditya Mer</a>. Every patient here is made up. Changes stay in your browser.</div>
+  <header class="top">
+    <a class="logo" href="./"><img src="assets/favicon.svg" alt="" width="30" height="30" />Pearl Lane Dental</a>
+    <nav aria-label="Main"><a href="./">Book a visit</a><a href="desk.html" aria-current="page">Front desk</a></nav>
+  </header>
+  <main class="desk">
+    <div class="desk-head">
+      <div><h1>Front desk</h1><p class="muted" id="today-line"></p></div>
+      <div class="tools">
+        <button class="btn btn-line" id="prev" type="button" aria-label="Previous day">←</button>
+        <input id="date" type="date" aria-label="Day" />
+        <button class="btn btn-line" id="next" type="button" aria-label="Next day">→</button>
+      </div>
+    </div>
+    <section class="stats" id="stats" aria-label="Day at a glance"></section>
+    <div class="filters">
+      <label class="grow">Search<input id="search" type="search" placeholder="Patient, phone or booking number" /></label>
+      <label>Dentist<select id="dentist"><option value="all">All dentists</option></select></label>
+      <label>Status<select id="status"><option value="all">Any status</option></select></label>
+      <button class="btn btn-line" id="csv" type="button">Export CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption class="sr" id="caption"></caption>
+        <thead><tr><th scope="col">Time</th><th scope="col">Patient</th><th scope="col">Treatment</th><th scope="col">Dentist</th><th scope="col">Status</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="muted small">Demo data is generated for each day so the diary is never empty. <button class="link-btn" id="reset" type="button">Reset my changes</button></p>
+  </main>
+  <script type="module" src="desk.js"></script>
+</body>
+</html>
