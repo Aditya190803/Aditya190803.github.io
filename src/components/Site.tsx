@@ -70,7 +70,9 @@ export function Footer() {
       <Brand />
       <nav aria-label="Footer">
         <Link href="/#work">Work</Link>
+        <Link href="/work">Case studies</Link>
         <Link href="/projects">Projects</Link>
+        <Link href="/blog">Blog</Link>
         <Link href="/research">Research</Link>
         <Link href="/resume">Résumé</Link>
         <a href={profile.github} target="_blank" rel="noopener">

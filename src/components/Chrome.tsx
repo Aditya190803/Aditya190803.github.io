@@ -7,8 +7,9 @@ import { Brand } from "./Site";
 
 const NAV = [
   { href: "/#work", label: "Work", match: "/#work" },
+  { href: "/work", label: "Case studies", match: "/work" },
   { href: "/projects", label: "Projects", match: "/projects" },
-  { href: "/research", label: "Research", match: "/research" },
+  { href: "/blog", label: "Blog", match: "/blog" },
   { href: "/resume", label: "Résumé", match: "/resume" },
 ];
 
@@ -20,7 +21,7 @@ export function Header() {
         <Brand />
         <nav className="nav" aria-label="Main">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} aria-current={path === n.match ? "page" : undefined}>
+            <Link key={n.href} href={n.href} aria-current={path === n.match || (n.match !== "/" && !n.match.includes("#") && path.startsWith(`${n.match}/`)) ? "page" : undefined}>
               {n.label}
             </Link>
           ))}
