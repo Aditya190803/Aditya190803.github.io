@@ -1,0 +1,68 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowIcon } from "@/components/icons";
+import { Field } from "@/components/ScrollFx";
+import { delay } from "@/components/Site";
+import { formatDate, getPost, getPosts } from "@/lib/blog";
+import { profile } from "@/lib/data";
+
+export const dynamicParams = false;
+export const generateStaticParams = () => getPosts().map((p) => ({ slug: p.slug }));
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const p = getPost((await params).slug);
+  if (!p) return {};
+  return {
+    title: p.title,
+    description: p.summary,
+    alternates: { canonical: `/blog/${p.slug}` },
+    openGraph: { title: p.title, description: p.summary, type: "article", publishedTime: p.date, authors: [profile.name], tags: p.tags },
+  };
+}
+
+export default async function PostPage({ params }: Props) {
+  const p = getPost((await params).slug);
+  if (!p) notFound();
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: p.title,
+    description: p.summary,
+    datePublished: p.date,
+    author: { "@type": "Person", name: profile.name, url: profile.url },
+    mainEntityOfPage: `${profile.url}/blog/${p.slug}`,
+    keywords: p.tags.join(", "),
+  };
+  return (
+    <article className="post">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <header className="page-head">
+        <Field />
+        <Link className="crumb mono rv" href="/blog">
+          <ArrowIcon />
+          Blog
+        </Link>
+        <h1 className="h1p post-h rv" style={delay(1)}>
+          {p.title}
+        </h1>
+        <p className="mono faint rv" style={delay(2)}>
+          <time dateTime={p.date}>{formatDate(p.date)}</time> · {p.minutes} min read
+          {p.tags.length > 0 && ` · ${p.tags.join(", ")}`}
+        </p>
+      </header>
+      {/* Post bodies come from Markdown files in this repository, written by the site owner. */}
+      <div className="page-body prose" dangerouslySetInnerHTML={{ __html: p.html }} />
+      <footer className="page-body">
+        <p className="post-foot">
+          Written by {profile.name}, a full-stack and AI developer in Mumbai.{" "}
+          <Link className="cue" href="/#contact">
+            Start a project
+          </Link>
+        </p>
+      </footer>
+    </article>
+  );
+}
