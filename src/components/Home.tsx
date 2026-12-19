@@ -14,6 +14,8 @@ import {
   services,
   steps,
 } from "@/lib/data";
+import { caseStudies } from "@/lib/caseStudies";
+import { CaseStudyCard } from "./CaseStudyCard";
 import { ArrowIcon, DownIcon, GitHubIcon, LockIcon, OutIcon, PlusIcon } from "./icons";
 import { Field } from "./ScrollFx";
 import { Rule, Section, delay } from "./Site";
@@ -132,6 +134,27 @@ export function Work() {
   );
 }
 
+export function CaseStudies() {
+  return (
+    <Section
+      id="case-studies"
+      title="Case studies"
+      sub="Concept projects for fictional businesses, each with a written brief, the decisions behind it and a working demo."
+    >
+      <div className="cs-grid">
+        {caseStudies.map((c, i) => (
+          <CaseStudyCard c={c} i={i} key={c.slug} />
+        ))}
+      </div>
+      <div className="links sec-foot">
+        <Link href="/work">
+          All case studies <ArrowIcon />
+        </Link>
+      </div>
+    </Section>
+  );
+}
+
 export function Projects() {
   return (
     <Section id="projects" title="Projects" sub="Open-source tools and experiments I build alongside client work.">
@@ -193,6 +216,14 @@ export function Services() {
               </div>
               <p className="ex mono">
                 Example <Link href={s.example.href}>{s.example.label}</Link>
+                {caseStudies
+                  .filter((c) => c.service === s.title)
+                  .map((c) => (
+                    <span key={c.slug}>
+                      {" · Concept "}
+                      <Link href={`/work/${c.slug}`}>{c.client}</Link>
+                    </span>
+                  ))}
               </p>
             </li>
           ))}
