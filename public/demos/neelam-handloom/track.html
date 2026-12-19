@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Track your order · Neelam Handloom (demo)</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="demo-bar" role="note">Demo store by <a href="https://www.adityamer.dev/work/neelam-handloom">Aditya Mer</a>. Orders here exist only in your browser.</div>
+  <header class="top"><a class="logo" href="./">Neelam <span>Handloom</span></a><a class="link" href="./">Back to the shop</a></header>
+  <main class="track">
+    <h1>Track your order</h1>
+    <form id="track-form" class="track-form">
+      <label for="oid">Order number</label>
+      <div class="qty-row"><input id="oid" name="order" placeholder="NH-XXXXX" autocomplete="off" required /><button class="btn" type="submit">Track</button></div>
+    </form>
+    <div id="result" aria-live="polite"></div>
+    <section id="recent" class="recent"></section>
+  </main>
+  <script type="module" src="track.js"></script>
+</body>
+</html>

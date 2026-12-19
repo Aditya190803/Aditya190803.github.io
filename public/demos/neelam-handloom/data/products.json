@@ -1,0 +1,187 @@
+{
+  "currency": "INR",
+  "freeShippingOver": 2999,
+  "shipping": 120,
+  "products": [
+    {
+      "id": "ira-chanderi-saree",
+      "name": "Ira Chanderi saree",
+      "category": "Saree",
+      "fabric": "Chanderi silk-cotton",
+      "colour": "Indigo",
+      "palette": [
+        "#1e2f6b",
+        "#c9a227"
+      ],
+      "pattern": "checks",
+      "price": 4850,
+      "story": "Featherlight Chanderi with a zari border. Hand-woven in Madhya Pradesh over nine days.",
+      "stock": 6
+    },
+    {
+      "id": "pallavi-ikat-saree",
+      "name": "Pallavi ikat saree",
+      "category": "Saree",
+      "fabric": "Cotton",
+      "colour": "Rust",
+      "palette": [
+        "#a9461f",
+        "#f2e3c6"
+      ],
+      "pattern": "ikat",
+      "price": 3650,
+      "story": "Double ikat from Pochampally. Every diamond is dyed into the thread before weaving.",
+      "stock": 4
+    },
+    {
+      "id": "meera-kota-dupatta",
+      "name": "Meera Kota dupatta",
+      "category": "Dupatta",
+      "fabric": "Kota doria",
+      "colour": "Rose",
+      "palette": [
+        "#d98a9b",
+        "#fbeef0"
+      ],
+      "pattern": "grid",
+      "price": 1450,
+      "story": "Kota's signature square weave, airy enough for May in Mumbai.",
+      "stock": 12
+    },
+    {
+      "id": "noor-jamdani-dupatta",
+      "name": "Noor jamdani dupatta",
+      "category": "Dupatta",
+      "fabric": "Muslin",
+      "colour": "Ivory",
+      "palette": [
+        "#efe6d2",
+        "#7a6a4f"
+      ],
+      "pattern": "dots",
+      "price": 2890,
+      "story": "Jamdani motifs floated in by hand on a fine muslin ground.",
+      "stock": 3
+    },
+    {
+      "id": "tara-khadi-stole",
+      "name": "Tara khadi stole",
+      "category": "Stole",
+      "fabric": "Khadi cotton",
+      "colour": "Sage",
+      "palette": [
+        "#7f9a7a",
+        "#eef2ea"
+      ],
+      "pattern": "stripes",
+      "price": 990,
+      "story": "Hand-spun, hand-woven khadi. Softens with every wash.",
+      "stock": 20
+    },
+    {
+      "id": "kavya-banarasi-saree",
+      "name": "Kavya Banarasi saree",
+      "category": "Saree",
+      "fabric": "Katan silk",
+      "colour": "Wine",
+      "palette": [
+        "#6e1f35",
+        "#d4af37"
+      ],
+      "pattern": "brocade",
+      "price": 12400,
+      "story": "A wedding-weight Banarasi with kadhua butis woven one by one.",
+      "stock": 2
+    },
+    {
+      "id": "rani-bandhani-dupatta",
+      "name": "Rani bandhani dupatta",
+      "category": "Dupatta",
+      "fabric": "Georgette",
+      "colour": "Marigold",
+      "palette": [
+        "#e59a1d",
+        "#7b1e1e"
+      ],
+      "pattern": "dots",
+      "price": 1750,
+      "story": "Tie-dyed in Kutch: thousands of tiny knots, each tied by hand.",
+      "stock": 9
+    },
+    {
+      "id": "asha-mangalgiri-fabric",
+      "name": "Asha Mangalagiri fabric (2.5 m)",
+      "category": "Fabric",
+      "fabric": "Cotton",
+      "colour": "Teal",
+      "palette": [
+        "#1f6f6f",
+        "#e8d48b"
+      ],
+      "pattern": "stripes",
+      "price": 1240,
+      "story": "Unstitched kurta length with a nizam border. Pre-washed.",
+      "stock": 15
+    },
+    {
+      "id": "diya-ikat-stole",
+      "name": "Diya ikat stole",
+      "category": "Stole",
+      "fabric": "Silk",
+      "colour": "Emerald",
+      "palette": [
+        "#1b5e44",
+        "#f0d9a8"
+      ],
+      "pattern": "ikat",
+      "price": 2150,
+      "story": "A silk ikat stole that dresses up a plain kurta.",
+      "stock": 0
+    },
+    {
+      "id": "leela-linen-saree",
+      "name": "Leela linen saree",
+      "category": "Saree",
+      "fabric": "Linen",
+      "colour": "Charcoal",
+      "palette": [
+        "#3b3b3f",
+        "#c8c3b7"
+      ],
+      "pattern": "stripes",
+      "price": 3990,
+      "story": "Crisp handloom linen with a silver tissue pallu.",
+      "stock": 7
+    },
+    {
+      "id": "gauri-kalamkari-fabric",
+      "name": "Gauri Kalamkari fabric (2.5 m)",
+      "category": "Fabric",
+      "fabric": "Cotton",
+      "colour": "Ochre",
+      "palette": [
+        "#b5832a",
+        "#3a2a1a"
+      ],
+      "pattern": "brocade",
+      "price": 1680,
+      "story": "Hand-block printed with natural dyes in Pedana.",
+      "stock": 11
+    },
+    {
+      "id": "sara-maheshwari-dupatta",
+      "name": "Sara Maheshwari dupatta",
+      "category": "Dupatta",
+      "fabric": "Silk-cotton",
+      "colour": "Lilac",
+      "palette": [
+        "#9c86c0",
+        "#f4efe0"
+      ],
+      "pattern": "checks",
+      "price": 1320,
+      "story": "Maheshwari's reversible border, light enough to layer.",
+      "stock": 8
+    }
+  ]
+}

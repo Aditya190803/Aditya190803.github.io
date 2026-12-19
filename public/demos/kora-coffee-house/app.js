@@ -1,0 +1,114 @@
+// Kora Coffee House demo. Content lives in data/*.json so the owner edits text, not code.
+const $ = (sel) => document.querySelector(sel);
+import { DAYS, mumbaiNow, openState, pretty, toMinutes } from "./hours.js";
+
+const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+
+function renderMenu(menu) {
+  const tabs = $("#menu-tabs"), list = $("#menu-items");
+  let section = menu.sections[0].id, tag = "all";
+  $("#menu-updated").textContent = `Prices in rupees, taxes included. Updated ${new Date(menu.updated).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}.`;
+
+  menu.sections.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "tab"); b.id = `tab-${s.id}`; b.textContent = s.name;
+    b.setAttribute("aria-selected", String(i === 0));
+    b.tabIndex = i === 0 ? 0 : -1;
+    b.addEventListener("click", () => { section = s.id; sync(); });
+    b.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const idx = menu.sections.findIndex((x) => x.id === section);
+      const n = menu.sections[(idx + (e.key === "ArrowRight" ? 1 : -1) + menu.sections.length) % menu.sections.length];
+      section = n.id; sync(); $(`#tab-${n.id}`).focus();
+    });
+    tabs.append(b);
+  });
+
+  $("#menu-filters").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip"); if (!chip) return;
+    tag = chip.dataset.tag;
+    document.querySelectorAll("#menu-filters .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+    sync();
+  });
+
+  function sync() {
+    tabs.querySelectorAll('[role="tab"]').forEach((t) => { const on = t.id === `tab-${section}`; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
+    list.setAttribute("aria-labelledby", `tab-${section}`);
+    const items = menu.sections.find((s) => s.id === section).items.filter((it) =>
+      tag === "all" ? true : tag === "veg" ? (it.tags ?? []).some((t) => t === "veg" || t === "vegan") : (it.tags ?? []).includes(tag));
+    list.replaceChildren(...(items.length ? items.map(card) : [Object.assign(document.createElement("li"), { className: "empty", textContent: "Nothing here with that filter. Try another section." })]));
+  }
+  sync();
+}
+
+function card(it) {
+  const li = document.createElement("li");
+  const h = document.createElement("h3"); h.textContent = it.name;
+  const p = document.createElement("span"); p.className = "price"; p.textContent = inr.format(it.price);
+  const d = document.createElement("p"); d.textContent = it.desc;
+  li.append(h, p, d);
+  if (it.tags?.length) {
+    const b = document.createElement("div"); b.className = "badges";
+    it.tags.forEach((t) => { const s = document.createElement("span"); s.className = `badge ${t}`; s.textContent = t === "signature" ? "House favourite" : t; b.append(s); });
+    li.append(b);
+  }
+  return li;
+}
+
+function renderSite(site) {
+  $("#tagline").textContent = site.tagline;
+  $("#address").textContent = site.address;
+  $("#year").textContent = new Date().getFullYear();
+  const now = mumbaiNow();
+  const st = openState(site.hours, now);
+  const el = $("#open-status"); el.textContent = st.text; el.classList.add(st.open ? "open" : "closed");
+
+  $("#hours").replaceChildren(...site.hours.map((h) => {
+    const tr = document.createElement("tr"); if (h.day === now.day) tr.className = "today";
+    tr.innerHTML = `<td></td><td></td>`;
+    tr.children[0].textContent = h.day; tr.children[1].textContent = `${pretty(h.open)} – ${pretty(h.close)}`;
+    return tr;
+  }));
+
+  const upcoming = site.events.filter((e) => new Date(e.date) >= new Date(new Date().toDateString())).slice(0, 3);
+  const shown = upcoming.length ? upcoming : site.events.slice(-3);
+  $("#event-list").replaceChildren(...shown.map((e) => {
+    const li = document.createElement("li");
+    const t = document.createElement("time"); t.dateTime = e.date; t.textContent = new Date(e.date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+    const h = document.createElement("h3"); h.textContent = e.title;
+    const p = document.createElement("p"); p.textContent = e.body;
+    li.append(t, h, p); return li;
+  }));
+  setupBooking(site);
+}
+
+function setupBooking(site) {
+  const form = $("#book-form"), msg = $("#form-msg"), date = form.elements.date, time = form.elements.time;
+  const today = new Date(); const iso = (d) => d.toISOString().slice(0, 10);
+  date.min = iso(today); const max = new Date(today); max.setDate(max.getDate() + 30); date.max = iso(max); date.value = iso(today);
+
+  function fillTimes() {
+    const day = DAYS[new Date(date.value + "T12:00").getDay()];
+    const h = site.hours.find((x) => x.day === day); if (!h) return;
+    const slots = [];
+    for (let m = toMinutes(h.open); m <= toMinutes(h.close) - 60; m += 30) slots.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
+    time.replaceChildren(...slots.map((s) => new Option(pretty(s), s)));
+  }
+  date.addEventListener("change", fillTimes); fillTimes();
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    let firstBad = null;
+    [...form.elements].forEach((el) => { if (!el.willValidate) return; const bad = !el.checkValidity(); el.setAttribute("aria-invalid", String(bad)); if (bad && !firstBad) firstBad = el; });
+    if (firstBad) { msg.className = "form-msg err"; msg.textContent = "Please check the highlighted fields."; firstBad.focus(); return; }
+    const f = new FormData(form);
+    msg.className = "form-msg ok";
+    msg.textContent = `Thanks, ${f.get("name")}. In the real site this would send a WhatsApp confirmation for ${f.get("guests")} on ${new Date(f.get("date") + "T12:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })} at ${pretty(f.get("time"))}. This demo sends nothing.`;
+    form.reset(); date.value = iso(today); fillTimes();
+  });
+}
+
+const load = (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(p); return r.json(); });
+Promise.all([load("data/site.json"), load("data/menu.json")])
+  .then(([site, menu]) => { renderSite(site); renderMenu(menu); })
+  .catch((err) => { console.error(err); $("#open-status").textContent = "Couldn't load today's details. Please refresh."; });
