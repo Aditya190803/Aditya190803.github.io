@@ -45,6 +45,13 @@ export const readingMinutes = (text: string) => Math.max(1, Math.round(text.trim
 // Marked hands over text that may already hold references like &amp;, so leave those alone.
 const attr = (v: string) => v.replace(/&(?!#?\w+;)/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+/** True for a real calendar day written as YYYY-MM-DD. */
+export function validDate(d: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const t = new Date(`${d}T00:00:00Z`);
+  return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
+}
+
 /** A post's URL comes from its filename, so filenames must be plain lowercase words joined by hyphens. */
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -69,10 +76,11 @@ function load(file: string): Post {
   const slug = file.replace(/\.md$/, "");
   if (!SLUG.test(slug)) throw new Error(`content/blog/${file}: rename it using only lowercase letters, numbers and hyphens (for example my-first-post.md). The filename becomes the post's web address.`);
   const { data, body } = parseFrontMatter(fs.readFileSync(path.join(DIR, file), "utf8"));
+  if (!validDate(data.date ?? "")) throw new Error(`content/blog/${file}: set date to a real day written as YYYY-MM-DD, for example 2026-12-19.`);
   return {
     slug,
     title: data.title ?? file,
-    date: data.date ?? "1970-01-01",
+    date: data.date as string,
     summary: data.summary ?? "",
     tags: (data.tags ?? "").split(",").map((t) => t.trim()).filter(Boolean),
     draft: data.draft === "true",

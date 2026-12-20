@@ -122,7 +122,9 @@ export function parsePdfLines(lines) {
     const bal = money(amounts.at(-1)[1]);
     // The amount is the column right before the balance, or one of two debit/credit columns where the other is 0.00.
     // Numbers earlier in the line belong to the narration and are never used.
-    const twoCols = amounts.length > 2 && (money(amounts.at(-2)[1]) === 0 || money(amounts.at(-3)[1]) === 0);
+    // Two columns only when the two amounts sit side by side; a 0.00 inside the description doesn't count.
+    const between = amounts.length > 2 ? line.slice(amounts.at(-3).index + amounts.at(-3)[0].length, amounts.at(-2).index) : "x";
+    const twoCols = !between.trim() && (money(amounts.at(-2)[1]) === 0 || money(amounts.at(-3)[1]) === 0);
     const cands = (twoCols ? [amounts.at(-3), amounts.at(-2)] : [amounts.at(-2)]).filter((a) => money(a[1]) > 0);
     if (!cands.length) { skipped++; continue; }
     const fits = prevBal !== null ? cands.filter((a) => Math.abs(Math.abs(prevBal - bal) - money(a[1])) < 0.01) : [];

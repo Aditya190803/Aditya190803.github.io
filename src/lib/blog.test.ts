@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPosts, parseFrontMatter, readingMinutes, SLUG } from "./blog";
+import { getPosts, parseFrontMatter, readingMinutes, SLUG, validDate } from "./blog";
 
 describe("blog", () => {
   it("parses front matter and keeps the body", () => {
@@ -17,6 +17,12 @@ describe("blog", () => {
 
   it("reads front matter after a byte-order mark", () => {
     expect(parseFrontMatter("\uFEFF---\ndraft: true\n---\nBody").data.draft).toBe("true");
+  });
+
+  it("only accepts real dates", () => {
+    expect(validDate("2026-12-19")).toBe(true);
+    expect(validDate("2026-13-01")).toBe(false);
+    expect(validDate("2026-02-30")).toBe(false);
   });
 
   it("works without front matter", () => {

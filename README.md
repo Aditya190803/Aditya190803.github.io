@@ -22,7 +22,7 @@ A fast, modern portfolio built with Next.js 16, React 19, Tailwind CSS v4, and F
 - Bun (preferred) or Node/npm
 
 ## Writing a blog post
-1. Add a Markdown file to `content/blog/`, for example `content/blog/my-post.md`. The file name becomes the URL, so use only lowercase letters and numbers, with single hyphens between words (not at the start or end); the build stops with a message if a name breaks this.
+1. Add a Markdown file to `content/blog/`, for example `content/blog/my-post.md`. The file name becomes the URL, so use only lowercase letters and numbers, with single hyphens between words (not at the start or end); the build stops with a message if a name breaks this. The extension must be lowercase `.md`; files with any other extension are ignored.
 2. Start it with front matter:
    ```
    ---

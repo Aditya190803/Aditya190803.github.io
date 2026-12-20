@@ -17,7 +17,9 @@ async function readFile(file) {
   status(`Reading ${file.name}…`);
   try {
     if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") {
-      const lines = await pdfLines(await file.arrayBuffer(), mine);
+      const buffer = await file.arrayBuffer();
+      if (mine !== gen) return;
+      const lines = await pdfLines(buffer, mine);
       if (mine !== gen) return;
       const r = parsePdfLines(lines);
       if (!r.rows.length) throw new Error("No transactions found in that PDF. If it's a scanned image, try the CSV export from your bank instead.");

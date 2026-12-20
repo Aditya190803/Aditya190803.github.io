@@ -26,8 +26,10 @@ export function startTrail() {
 
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let len = 0, queued = false;
+  // Measure the page without the trail, so a shorter page (say, a closed FAQ answer) shrinks it again.
+  const pageHeight = () => { svg.style.height = "0px"; return document.documentElement.scrollHeight; };
   function layout() {
-    const h = document.documentElement.scrollHeight, w = svg.clientWidth || 64;
+    const h = pageHeight(), w = svg.clientWidth || 64;
     svg.style.height = `${h}px`;
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     const d = trailPath(h, w);
@@ -38,7 +40,7 @@ export function startTrail() {
   }
   function draw() {
     queued = false;
-    const h = document.documentElement.scrollHeight;
+    const h = parseFloat(svg.style.height) || document.documentElement.scrollHeight;
     // The drawn end sits a little below the middle of the screen, so it leads the reader down the page.
     const p = still ? 1 : Math.min(1, Math.max(0, (scrollY + innerHeight * 0.6) / h));
     [under, line].forEach((el) => el.style.strokeDashoffset = `${len * (1 - p)}`);

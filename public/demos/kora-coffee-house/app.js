@@ -98,20 +98,21 @@ function refreshStatus(site) {
 
 function setupBooking(site) {
   const form = $("#book-form"), msg = $("#form-msg"), date = form.elements.date, time = form.elements.time;
-  let today = "";
+  let today = "", mustChoose = false;
 
   function fillTimes() {
     const keep = time.value;
     const slots = slotsFor(site.hours, date.value);
     const opts = slots.map((s) => new Option(pretty(s), s));
-    // If the chosen time has just passed, ask again rather than quietly picking the next one.
-    const expired = keep && !slots.includes(keep);
+    // If the chosen time has passed, ask again, and keep asking until they pick, rather than quietly picking the next one.
+    if (keep && !slots.includes(keep)) mustChoose = true;
     if (!slots.length) opts.push(new Option("No times left that day", ""));
-    else if (expired) opts.unshift(new Option("Choose another time", ""));
+    else if (mustChoose) opts.unshift(new Option("Choose another time", ""));
     time.replaceChildren(...opts);
-    if (slots.includes(keep)) time.value = keep;
-    else if (expired) time.value = "";
+    time.value = slots.includes(keep) ? keep : mustChoose ? "" : time.value;
   }
+  time.addEventListener("change", () => { if (time.value) mustChoose = false; });
+  date.addEventListener("change", () => { mustChoose = false; });
   function refresh() {
     const now = mumbaiNow().date;
     if (now === today) { fillTimes(); return; }
@@ -132,7 +133,7 @@ function setupBooking(site) {
     const f = new FormData(form);
     msg.className = "form-msg ok";
     msg.textContent = `Thanks, ${f.get("name")}. In the real site this would send a WhatsApp confirmation for ${f.get("guests")} on ${new Date(`${f.get("date")}T00:00:00Z`).toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short" })} at ${pretty(f.get("time"))}. This demo sends nothing.`;
-    form.reset(); today = ""; refresh();
+    form.reset(); today = ""; mustChoose = false; refresh();
   });
   // The fields start disabled in the HTML, so the form can't send anything until this handler is in place.
   $("#book-fields").disabled = false;
