@@ -7,7 +7,7 @@ const short = (n) => n >= 1e5 ? `₹${(n / 1e5).toFixed(n >= 1e6 ? 0 : 1)}L` : n
 const monthName = (ym, style = "short") => new Date(`${ym}-01T12:00:00`).toLocaleDateString("en-IN", { month: style, year: style === "long" ? "numeric" : undefined });
 const dayLabel = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-const COLORS = { Income: "#2f9e6b", "Food & dining": "#ff8a5b", Groceries: "#9ad36a", Transport: "#5aa9e6", Shopping: "#c77dff", "Bills & utilities": "#f2c14e", Rent: "#111111", Subscriptions: "#ef476f", "EMI & loans": "#8d6e63", Investments: "#2bb3a3", Health: "#e56b9f", Cash: "#9e9e9e", Transfers: "#b0bec5", Other: "#cfd8dc" };
+const COLORS = { Income: "#0e9f6e", "Food & dining": "#f2673a", Groceries: "#6aa84f", Transport: "#2f80ed", Shopping: "#9b51e0", "Bills & utilities": "#d99a00", Rent: "#4b5470", Subscriptions: "#e5397f", "EMI & loans": "#8d6e63", Investments: "#13a8a8", Health: "#ef5da8", Cash: "#8a8fa3", Transfers: "#9aa1b5", Other: "#a6acbd" };
 
 let rows = [], readNote = "", gen = 0; // gen: only the latest file read may fill the dashboard
 
@@ -81,6 +81,9 @@ function load(list, note) {
   $("#dash").scrollIntoView({ block: "start" });
 }
 
+const color = (cat) => COLORS[cat] ?? COLORS.Other;
+const avatar = (name, cat) => { const a = el("span", "av", (name.match(/[A-Za-z0-9]/)?.[0] ?? "?").toUpperCase()); a.style.setProperty("--c", color(cat)); a.setAttribute("aria-hidden", "true"); return a; };
+
 /* Dashboard */
 function render() {
   const s = summarise(rows), rec = recurring(rows);
@@ -90,32 +93,26 @@ function render() {
   $("#headline").textContent = s.savingsRate != null ? `You kept ${s.savingsRate}% of what you earned. ${top ? `${top.name} took the most.` : ""}` : `You spent ${inr(s.spend)}.`;
   $("#read-note").textContent = readNote;
 
-  const kpis = [["Money in", inr(s.inflow), s.income ? `${inr(s.income)} of it income` : ""], ["Spent", inr(s.spend), `About ${inr(s.spend / Math.max(1, s.months.length))} a month`], ["Invested", inr(s.invested), "SIPs, stocks and deposits"], ["Kept", s.savingsRate != null ? `${s.savingsRate}%` : "–", "of income, after spending"]];
-  $("#kpis").replaceChildren(...kpis.map(([k, v, sub], i) => { const d = el("div", `kpi${i === 3 ? " accent" : ""}`); d.append(el("span", "k", k), el("b", null, v), el("small", null, sub)); return d; }));
-
-  drawChart(s.months);
-
-  const spendCats = s.categories.filter((c) => c.name !== "Transfers");
-  const max = spendCats[0]?.total || 1;
-  $("#cats").replaceChildren(...spendCats.map((c) => {
-    const li = el("li"); const b = el("button", "bar-row"); b.type = "button";
-    b.setAttribute("aria-label", `${c.name}, ${inr(c.total)}. Show these transactions`);
-    const fill = el("span", "fill"); fill.style.width = `${(c.total / max) * 100}%`; fill.style.background = COLORS[c.name];
-    b.append(el("span", "name", c.name), el("span", "amt", inr(c.total)), el("span", "track"));
-    b.lastChild.append(fill);
-    b.addEventListener("click", () => { $("#cat-filter").value = c.name; drawTable(); $(".tx").scrollIntoView({ behavior: "smooth" }); });
-    li.append(b); return li;
-  }));
+  $("#spent").textContent = inr(s.spend);
+  $("#spent-sub").textContent = `About ${inr(s.spend / Math.max(1, s.months.length))} a month`;
+  $("#kept").textContent = s.savingsRate != null ? `${s.savingsRate}%` : "–";
+  const kept = Math.max(0, Math.min(100, s.savingsRate ?? 0));
+  $("#kept-ring").style.strokeDashoffset = String(314.16 * (1 - kept / 100));
 
   const yearly = rec.reduce((t, r) => t + r.yearly, 0);
+  const kpis = [["Money in", inr(s.inflow), s.income ? `${inr(s.income)} of it income` : ""], ["Invested", inr(s.invested), "SIPs, stocks and deposits"], ["Recurring", `${inr(yearly)}`, "a year, across " + rec.length + " payments"]];
+  $("#kpis").replaceChildren(...kpis.map(([k, v, sub]) => { const d = el("div"); const dd = el("dd", null, v); dd.append(el("small", null, sub)); d.append(el("dt", null, k), dd); return d; }));
+
+  drawChart(s.months);
+  drawDonut(s.categories.filter((c) => !["Transfers", "Investments"].includes(c.name)));
+
   $("#rec-sum").textContent = rec.length ? `${rec.length} found, about ${inr(yearly)} a year.` : "No repeating payments found.";
-  $("#recurring").replaceChildren(...rec.map((r) => line(r.name, `${inr(r.amount)} a month`, `around the ${ordinal(r.day)}, ${r.months} months · ${r.category}`)));
-  $("#merchants").replaceChildren(...s.merchants.map((m) => line(m.name, inr(m.total), `${m.count} payment${m.count > 1 ? "s" : ""}`)));
-  $("#biggest").replaceChildren(...s.biggest.map((r) => line(r.merchant, inr(r.debit), `${dayLabel(r.date)} · ${r.category}`)));
+  $("#recurring").replaceChildren(...rec.map((r) => line(r.name, r.category, `${inr(r.amount)}/mo`, `Around the ${ordinal(r.day)} · ${r.months} months`)));
+  $("#merchants").replaceChildren(...s.merchants.map((m) => line(m.name, rows.find((r) => r.merchant === m.name)?.category, inr(m.total), `${m.count} payment${m.count > 1 ? "s" : ""}`)));
   drawTable();
 }
 const ordinal = (d) => `${d}${d % 10 === 1 && d !== 11 ? "st" : d % 10 === 2 && d !== 12 ? "nd" : d % 10 === 3 && d !== 13 ? "rd" : "th"}`;
-function line(name, value, sub) { const li = el("li"); const a = el("div"); a.append(el("b", null, name), el("small", null, sub)); li.append(a, el("span", "v", value)); return li; }
+function line(name, cat, value, sub) { const li = el("li"); const a = el("div"); a.append(el("b", null, name), el("small", null, sub)); li.append(avatar(name, cat), a, el("span", "v", value)); return li; }
 
 function drawChart(months) {
   const box = $("#chart");
@@ -134,26 +131,63 @@ function drawChart(months) {
   }));
 }
 
+/** Spending by category: a donut of the biggest six, the rest grouped, and a list you can tap to filter. */
+function drawDonut(cats) {
+  const total = cats.reduce((t, c) => t + c.total, 0) || 1;
+  const NS = "http://www.w3.org/2000/svg", C = 2 * Math.PI * 46;
+  const main = cats.slice(0, 6), rest = cats.slice(6).reduce((t, c) => t + c.total, 0);
+  const parts = rest ? [...main, { name: "Everything else", total: rest, rest: true }] : main;
+  const svg = $("#donut"); svg.replaceChildren();
+  svg.setAttribute("aria-label", `Spending by category: ${parts.map((p) => `${p.name} ${Math.round((p.total / total) * 100)}%`).join(", ")}`);
+  let at = 0;
+  for (const p of parts) {
+    const len = (p.total / total) * C, c = document.createElementNS(NS, "circle");
+    Object.entries({ cx: 60, cy: 60, r: 46 }).forEach(([k, v]) => c.setAttribute(k, v));
+    c.setAttribute("stroke", p.rest ? "var(--line)" : color(p.name));
+    c.setAttribute("stroke-dasharray", `${Math.max(0, len - 1.5)} ${C}`);
+    c.setAttribute("stroke-dashoffset", String(-at));
+    svg.append(c); at += len;
+  }
+  $("#donut-total").textContent = short(total);
+  $("#cats").replaceChildren(...cats.map((c) => {
+    const li = el("li"); const b = el("button", "cat"); b.type = "button";
+    b.setAttribute("aria-label", `${c.name}, ${inr(c.total)}. Show these transactions`);
+    const dot = el("i"); dot.style.setProperty("--c", color(c.name));
+    b.append(dot, el("span", "name", c.name), el("span", "pct", `${Math.round((c.total / total) * 100)}%`), el("span", "amt", inr(c.total)));
+    b.addEventListener("click", () => { $("#cat-filter").value = c.name; drawTable(); $(".tx").scrollIntoView({ behavior: "smooth" }); });
+    li.append(b); return li;
+  }));
+}
+
+/** Transactions grouped by day, newest first; each category can be changed in place. */
 function drawTable() {
   const q = $("#q").value.trim().toLowerCase(), cat = $("#cat-filter").value;
   const list = rows.filter((r) => (!cat || r.category === cat) && (!q || `${r.merchant} ${r.narration}`.toLowerCase().includes(q))).sort((a, b) => b.date.localeCompare(a.date));
   const shown = list.slice(0, 200);
-  $("#rows").replaceChildren(...shown.map((r) => {
-    const tr = el("tr");
-    const d = el("td", "date", dayLabel(r.date));
-    const m = el("td"); m.append(el("b", null, r.merchant), el("small", null, r.narration));
-    const c = el("td"); const sel = el("select", "cat"); sel.setAttribute("aria-label", `Category for ${r.merchant} on ${dayLabel(r.date)}`);
-    CATEGORIES.forEach((x) => sel.append(new Option(x, x))); sel.value = r.category;
-    sel.style.setProperty("--c", COLORS[r.category]);
-    sel.addEventListener("change", () => {
-      // Re-sort every transaction from this merchant, which is what people expect.
-      const from = r.category;
-      rows.forEach((x) => { if (x.merchant === r.merchant && x.category === from) x.category = sel.value; });
-      render();
-    });
-    c.append(sel);
-    const a = el("td", `num ${r.credit ? "credit" : ""}`, r.credit ? `+${inr(r.credit)}` : inr(r.debit));
-    tr.append(d, m, c, a); return tr;
+  const days = new Map();
+  for (const r of shown) { if (!days.has(r.date)) days.set(r.date, []); days.get(r.date).push(r); }
+  $("#rows").replaceChildren(...[...days.entries()].map(([date, items]) => {
+    const day = el("li", "day");
+    const net = items.reduce((t, r) => t + r.credit - r.debit, 0);
+    const h = el("h4"); h.append(el("span", null, new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })), el("span", null, `${net >= 0 ? "+" : "−"}${inr(Math.abs(net))}`));
+    const ul = el("ul");
+    ul.append(...items.map((r) => {
+      const li = el("li", "tr");
+      const who = el("div", "who"); who.append(el("b", null, r.merchant), el("small", null, r.narration));
+      const sel = el("select", "cat-pick"); sel.setAttribute("aria-label", `Category for ${r.merchant} on ${dayLabel(r.date)}`);
+      CATEGORIES.forEach((x) => sel.append(new Option(x, x))); sel.value = r.category;
+      sel.style.setProperty("--c", color(r.category));
+      sel.addEventListener("change", () => {
+        // Re-sort every transaction from this merchant, which is what people expect.
+        const from = r.category;
+        rows.forEach((x) => { if (x.merchant === r.merchant && x.category === from) x.category = sel.value; });
+        render();
+      });
+      who.append(sel);
+      li.append(avatar(r.merchant, r.category), who, el("span", `amt${r.credit ? " credit" : ""}`, r.credit ? `+${inr(r.credit)}` : inr(r.debit)));
+      return li;
+    }));
+    day.append(h, ul); return day;
   }));
   $("#tx-count").textContent = `${list.length} transaction${list.length === 1 ? "" : "s"}${list.length > shown.length ? `, showing the newest ${shown.length}` : ""}. Changing a category changes it for every payment to that merchant.`;
 }

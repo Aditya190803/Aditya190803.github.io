@@ -45,7 +45,7 @@ export const examples: Example[] = [
     summary: "Reads CSV and PDF statements from Indian banks in the browser, sorts every transaction and builds a spending dashboard.",
     demo: "/demos/kosh/index.html",
     year: "2026",
-    colors: { bg: "#111111", ink: "#ffffff", accent: "#b8f5d0" },
+    colors: { bg: "#2b2bd9", ink: "#ffffff", accent: "#ff7a59" },
     forWho:
       "Fintech products, accountants and finance teams who need to turn messy statements into something readable, and anyone who wants a private look at their own spending.",
     problem: [
@@ -68,16 +68,16 @@ export const examples: Example[] = [
       },
       {
         title: "Answer the questions people have",
-        body: "How much did I keep? Where did it go? What repeats every month? The dashboard opens on the share of income kept, then the monthly chart, categories and recurring payments with their yearly cost.",
+        body: "How much did I keep? Where did it go? What repeats every month? The dashboard opens on what was spent and the share of income kept, then the monthly chart, a category breakdown and recurring payments with their yearly cost.",
       },
     ],
     built: [
       "CSV and PDF statement readers, tested on a made-up six-month statement",
       "Merchant extraction and 14 spending categories",
       "Money in, spent, invested and share of income kept",
-      "Monthly in and out chart, category bars and top merchants",
+      "Monthly in and out chart, a category donut you can tap to filter, and top merchants",
       "Recurring payment finder with the yearly cost",
-      "Searchable transaction list with editable categories and CSV export",
+      "Transactions grouped by day, searchable, with editable categories and CSV export",
     ],
     shows: [
       { value: "226", label: "sample transactions sorted in the browser" },

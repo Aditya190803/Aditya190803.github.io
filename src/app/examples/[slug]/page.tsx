@@ -92,9 +92,11 @@ export default async function ExamplePage({ params }: Props) {
               <i />
               <span>adityamer.dev{e.demo.replace(/\/index\.html$/, "")}</span>
             </div>
-            <DemoFrame src={e.demo} title={`${e.kind} demo, live`} />
+            <a className="cs-frame-link" href={e.demo} {...ext} aria-label={`Open the ${e.name} demo`}>
+              <DemoFrame src={e.demo} title={`${e.kind} demo, live`} />
+            </a>
           </div>
-          <figcaption className="mono faint">The live demo, running in the page. Open it to try it properly.</figcaption>
+          <figcaption className="mono faint">The live demo, running in the page. Tap it to open and try it properly.</figcaption>
         </figure>
 
         <p className="cs-note mono">{EXAMPLE_NOTE}</p>
