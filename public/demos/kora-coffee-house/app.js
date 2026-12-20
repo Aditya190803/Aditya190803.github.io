@@ -7,7 +7,7 @@ const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR",
 function renderMenu(menu) {
   const tabs = $("#menu-tabs"), list = $("#menu-items");
   let section = menu.sections[0].id, tag = "all";
-  $("#menu-updated").textContent = `Prices in rupees, taxes included. Updated ${new Date(menu.updated).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}.`;
+  $("#menu-updated").textContent = `Prices in rupees, taxes included. Updated ${new Date(`${menu.updated.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "long" })}.`;
 
   menu.sections.forEach((s, i) => {
     const b = document.createElement("button");
