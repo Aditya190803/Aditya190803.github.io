@@ -135,8 +135,8 @@ export function parsePdfLines(lines) {
     if (/cr$/i.test(pick[0])) credit = amt;
     else if (/dr$/i.test(pick[0])) debit = amt;
     else if (fits.length) { if (bal < prevBal) debit = amt; else credit = amt; }
-    else if (amounts.length > 2 && pick === amounts.at(-2) && money(amounts.at(-3)[1]) === 0) credit = amt; // "debit 0.00, credit x"
-    else if (amounts.length > 2 && pick === amounts.at(-3) && money(amounts.at(-2)[1]) === 0) debit = amt;  // "debit x, credit 0.00"
+    else if (twoCols && pick === amounts.at(-2) && money(amounts.at(-3)[1]) === 0) credit = amt; // "debit 0.00, credit x"
+    else if (twoCols && pick === amounts.at(-3) && money(amounts.at(-2)[1]) === 0) debit = amt;  // "debit x, credit 0.00"
     else { guessed++; if (/\b(salary|sal|refund|interest|reversal|cashback|received|credit)\b/i.test(narration)) credit = amt; else debit = amt; }
     prevBal = bal;
     rows.push(enrich({ date, narration, debit, credit, balance: bal }));

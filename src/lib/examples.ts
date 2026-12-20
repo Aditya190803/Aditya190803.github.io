@@ -75,7 +75,7 @@ export const examples: Example[] = [
       "CSV and PDF statement readers, tested on a made-up six-month statement",
       "Merchant extraction and 14 spending categories",
       "Money in, spent, invested and share of income kept",
-      "Monthly in and out chart, a category donut you can tap to filter, and top merchants",
+      "Monthly in and out chart, a category donut with a list you can tap to filter, and top merchants",
       "Recurring payment finder with the yearly cost",
       "Transactions grouped by day, searchable, with editable categories and CSV export",
     ],

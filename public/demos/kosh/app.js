@@ -133,15 +133,15 @@ function drawChart(months) {
 
 /** Spending by category: a donut of the biggest six, the rest grouped, and a list you can tap to filter. */
 function drawDonut(cats) {
-  const total = cats.reduce((t, c) => t + c.total, 0) || 1;
+  const total = cats.reduce((t, c) => t + c.total, 0), denom = total || 1;
   const NS = "http://www.w3.org/2000/svg", C = 2 * Math.PI * 46;
   const main = cats.slice(0, 6), rest = cats.slice(6).reduce((t, c) => t + c.total, 0);
   const parts = rest ? [...main, { name: "Everything else", total: rest, rest: true }] : main;
   const svg = $("#donut"); svg.replaceChildren();
-  svg.setAttribute("aria-label", `Spending by category: ${parts.map((p) => `${p.name} ${Math.round((p.total / total) * 100)}%`).join(", ")}`);
+  svg.setAttribute("aria-label", `Spending by category: ${parts.map((p) => `${p.name} ${Math.round((p.total / denom) * 100)}%`).join(", ")}`);
   let at = 0;
   for (const p of parts) {
-    const len = (p.total / total) * C, c = document.createElementNS(NS, "circle");
+    const len = (p.total / denom) * C, c = document.createElementNS(NS, "circle");
     Object.entries({ cx: 60, cy: 60, r: 46 }).forEach(([k, v]) => c.setAttribute(k, v));
     c.setAttribute("stroke", p.rest ? "var(--line)" : color(p.name));
     c.setAttribute("stroke-dasharray", `${Math.max(0, len - 1.5)} ${C}`);
@@ -153,7 +153,7 @@ function drawDonut(cats) {
     const li = el("li"); const b = el("button", "cat"); b.type = "button";
     b.setAttribute("aria-label", `${c.name}, ${inr(c.total)}. Show these transactions`);
     const dot = el("i"); dot.style.setProperty("--c", color(c.name));
-    b.append(dot, el("span", "name", c.name), el("span", "pct", `${Math.round((c.total / total) * 100)}%`), el("span", "amt", inr(c.total)));
+    b.append(dot, el("span", "name", c.name), el("span", "pct", `${Math.round((c.total / denom) * 100)}%`), el("span", "amt", inr(c.total)));
     b.addEventListener("click", () => { $("#cat-filter").value = c.name; drawTable(); $(".tx").scrollIntoView({ behavior: "smooth" }); });
     li.append(b); return li;
   }));
