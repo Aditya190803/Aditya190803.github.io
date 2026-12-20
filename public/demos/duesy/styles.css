@@ -156,14 +156,19 @@ h1{font-size:clamp(40px,5.6vw,72px);letter-spacing:-.035em}
 .faq summary{font-size:17px}
 .foot{flex-direction:column}
 }
-/* Scroll-drawn trail in the right margin: a faint dashed route, drawn in lime as you scroll */
-.trail{position:absolute;top:0;right:0;width:clamp(16px,5vw,64px);z-index:5;pointer-events:none;overflow:visible}
-.trail path{fill:none;stroke-linecap:round}
-.trail-track{stroke:light-dark(#0b1f1726,#e9f3ec26);stroke-width:1.5;stroke-dasharray:2 7}
-.trail-under{stroke:var(--forest);stroke-width:5}
-.trail-line{stroke:var(--lime);stroke-width:2.5}
-.trail-head{fill:var(--lime);stroke:var(--forest);stroke-width:2.5}
-body{position:relative}
+/* Scroll-drawn background: an invoice's route from sent to paid, fixed behind the page */
+.route{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;overflow:hidden}
+.route svg{display:block;width:100%;height:100%;overflow:visible}
+.route path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.route-track{stroke:light-dark(#0f3d2e24,#e9f3ec1f);stroke-width:1.5;stroke-dasharray:3 9}
+.route-line{stroke:light-dark(#0f3d2e73,#c6f4328c);stroke-width:2.5}
+.route-stop{fill:var(--bg);stroke:light-dark(#0f3d2e40,#e9f3ec33);stroke-width:1.5;transition:fill .3s,stroke .3s}
+.route-stop.on{fill:var(--lime);stroke:light-dark(#0f3d2e,#c6f432)}
+.route-end.on{fill:var(--lime);stroke:var(--forest);stroke-width:2}
+.route-tick{stroke:var(--forest);stroke-width:2.5;opacity:0;transition:opacity .3s}
+.route-tick.on{opacity:1}
+.route-head{fill:var(--lime);stroke:var(--forest);stroke-width:2}
+.route-head.off{opacity:0}
 /* Narrow preview: phones, and laptops where the hero splits into two columns */
 @media (max-width:560px),(min-width:981px) and (max-width:1250px){
 .row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.row .no{display:none}.row .st{grid-column:1/-1;justify-self:start}

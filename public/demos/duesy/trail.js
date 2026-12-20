@@ -1,52 +1,78 @@
-// Scroll-drawn trail: a line down the right margin that draws itself as you scroll,
-// like an invoice moving from sent to paid. Purely decorative.
+// Scroll-drawn background: an invoice's route from "sent" to "paid", drawn across the
+// screen as you read down the page. It sits behind the content and never takes taps.
 
-/** Path down a strip `w` wide and `h` tall, swinging gently every `step` pixels. */
-export function trailPath(h, w, step = 520) {
-  const right = w * 0.72, left = w * 0.28;
-  let d = `M${right} 0`, y = 0, onRight = true;
-  while (y < h) {
-    const next = Math.min(y + step, h), x = onRight ? left : right;
-    const mid = (y + next) / 2;
-    d += ` C${onRight ? right : left} ${mid} ${x} ${mid} ${x} ${next}`;
-    y = next; onRight = !onRight;
-  }
-  return d;
+const R = (n) => Math.round(n * 10) / 10;
+
+/** The route across a w by h screen: in from the top right, one wide S, ending at the "paid" stop. */
+export function routePath(w, h) {
+  return [
+    `M${R(w * 0.96)} ${R(-h * 0.04)}`,
+    `C${R(w * 0.96)} ${R(h * 0.22)} ${R(w * 0.04)} ${R(h * 0.14)} ${R(w * 0.07)} ${R(h * 0.42)}`,
+    `C${R(w * 0.1)} ${R(h * 0.68)} ${R(w * 0.9)} ${R(h * 0.5)} ${R(w * 0.88)} ${R(h * 0.76)}`,
+    `C${R(w * 0.87)} ${R(h * 0.86)} ${R(w * 0.76)} ${R(h * 0.9)} ${R(w * 0.66)} ${R(h * 0.9)}`,
+  ].join(" ");
 }
+
+/** How far down the page the reader is, from 0 at the top to 1 at the bottom. */
+export function scrollProgress(top, pageHeight, viewHeight) {
+  const room = pageHeight - viewHeight;
+  if (room <= 0) return 1;
+  return Math.min(1, Math.max(0, top / room));
+}
+
+/** Where along the route each stop sits, as a share of its length. The last one is "paid". */
+export const STOPS = [0.3, 0.6, 1];
 
 export function startTrail() {
   const NS = "http://www.w3.org/2000/svg";
+  const wrap = document.createElement("div");
+  wrap.className = "route";
+  wrap.setAttribute("aria-hidden", "true");
   const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("class", "trail");
-  svg.setAttribute("aria-hidden", "true");
-  const mk = (cls) => { const p = document.createElementNS(NS, "path"); p.setAttribute("class", cls); svg.append(p); return p; };
-  const track = mk("trail-track"), under = mk("trail-under"), line = mk("trail-line");
-  const head = document.createElementNS(NS, "circle"); head.setAttribute("class", "trail-head"); head.setAttribute("r", "5"); svg.append(head);
-  document.body.append(svg);
+  const mk = (tag, cls) => { const n = document.createElementNS(NS, tag); n.setAttribute("class", cls); svg.append(n); return n; };
+  const track = mk("path", "route-track"), line = mk("path", "route-line");
+  const stops = STOPS.map((_, i) => mk("circle", i === STOPS.length - 1 ? "route-stop route-end" : "route-stop"));
+  const tick = mk("path", "route-tick");
+  const head = mk("circle", "route-head");
+  wrap.append(svg);
+  document.body.prepend(wrap);
 
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let len = 0, queued = false;
-  // Measure the page without the trail, so a shorter page (say, a closed FAQ answer) shrinks it again.
-  const pageHeight = () => { svg.style.height = "0px"; return document.documentElement.scrollHeight; };
+
   function layout() {
-    const h = pageHeight(), w = svg.clientWidth || 64;
-    svg.style.height = `${h}px`;
+    const w = document.documentElement.clientWidth, h = wrap.clientHeight || innerHeight;
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    const d = trailPath(h, w);
-    [track, under, line].forEach((p) => p.setAttribute("d", d));
-    len = line.getTotalLength ? line.getTotalLength() : h;
-    [under, line].forEach((p) => p.style.strokeDasharray = `${len}`);
+    const d = routePath(w, h);
+    track.setAttribute("d", d); line.setAttribute("d", d);
+    len = line.getTotalLength();
+    line.style.strokeDasharray = `${len} ${len}`;
+    stops.forEach((c, i) => {
+      const pt = line.getPointAtLength(len * STOPS[i]);
+      c.setAttribute("cx", R(pt.x)); c.setAttribute("cy", R(pt.y));
+      c.setAttribute("r", i === stops.length - 1 ? 13 : 6);
+    });
+    const end = line.getPointAtLength(len);
+    tick.setAttribute("d", `M${R(end.x - 5)} ${R(end.y)} l3.5 3.5 l6.5 -7`);
+    head.setAttribute("r", 5);
     draw();
   }
+
   function draw() {
     queued = false;
-    const h = parseFloat(svg.style.height) || document.documentElement.scrollHeight;
-    // The drawn end sits a little below the middle of the screen, so it leads the reader down the page.
-    const p = still ? 1 : Math.min(1, Math.max(0, (scrollY + innerHeight * 0.6) / h));
-    [under, line].forEach((el) => el.style.strokeDashoffset = `${len * (1 - p)}`);
-    if (line.getPointAtLength) { const pt = line.getPointAtLength(len * p); head.setAttribute("cx", pt.x); head.setAttribute("cy", pt.y); }
+    const p = still ? 1 : scrollProgress(scrollY, document.documentElement.scrollHeight, innerHeight);
+    line.style.strokeDashoffset = `${len * (1 - p)}`;
+    stops.forEach((c, i) => c.classList.toggle("on", p >= STOPS[i] - 0.001));
+    tick.classList.toggle("on", p >= 0.999);
+    const pt = line.getPointAtLength(len * p);
+    head.setAttribute("cx", R(pt.x)); head.setAttribute("cy", R(pt.y));
+    head.classList.toggle("off", p >= 0.999);
   }
-  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
-  if ("ResizeObserver" in window) new ResizeObserver(layout).observe(document.body); else addEventListener("resize", layout);
+
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+  addEventListener("scroll", queue, { passive: true });
+  // Opening an FAQ answer changes the page length, so the progress has to be read again.
+  document.addEventListener("toggle", queue, true);
+  addEventListener("resize", layout);
   layout();
 }
