@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Docket · Ask your documents (demo)</title>
+  <meta name="description" content="Docket answers questions about a firm's documents and shows the page each answer came from. A concept project by Aditya Mer for a fictional client." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#13242e" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="demo-bar" role="note">Concept tool by <a href="https://www.adityamer.dev/work/docket">Aditya Mer</a> for Northgate Advisory, a fictional firm. Documents stay in your browser; with your own API key, a question and the matching passages go to Anthropic's API.</div>
+  <header class="top">
+    <a class="logo" href="./"><img src="assets/favicon.svg" alt="" width="30" height="30" />Docket</a>
+    <span class="for">for Northgate Advisory</span>
+    <div class="mode" role="group" aria-label="Answer mode">
+      <button type="button" class="seg" aria-pressed="true" data-mode="local">Quick answers</button>
+      <button type="button" class="seg" aria-pressed="false" data-mode="claude">Ask Claude</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="docs" aria-labelledby="doc-h">
+      <div class="doc-head">
+        <div>
+          <p class="eyebrow">Document</p>
+          <h2 id="doc-h">Northgate Advisory client handbook</h2>
+        </div>
+        <label class="btn btn-line" for="file">Use my own PDF<input type="file" id="file" accept=".pdf,.txt,.md,application/pdf,text/plain" hidden /></label>
+      </div>
+      <p class="doc-status" id="doc-status" role="status" aria-live="polite"></p>
+      <nav class="pages" id="pages" aria-label="Pages"></nav>
+      <article class="page" id="page" tabindex="-1" aria-live="polite"></article>
+    </section>
+
+    <section class="chat" aria-labelledby="chat-h">
+      <h2 id="chat-h" class="sr">Questions</h2>
+      <div class="key" id="key-box" hidden>
+        <label for="api-key">Your Anthropic API key</label>
+        <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" />
+        <p class="small">Kept in this tab's memory only, and sent only to Anthropic's API with your question and the passages that match it. Calls are billed to your key. Prefer a key with a low spend limit.</p>
+      </div>
+      <ol class="thread" id="thread" aria-live="polite">
+        <li class="hello">
+          <b>Ask anything about the handbook.</b>
+          <span>Every answer shows the page it came from. Try one of these:</span>
+          <div class="suggest" id="suggest"></div>
+        </li>
+      </ol>
+      <form class="ask" id="ask">
+        <label class="sr" for="q">Your question</label>
+        <textarea id="q" rows="2" placeholder="e.g. What's the deadline for sending my documents?" required></textarea>
+        <button class="btn" type="submit" id="send">Ask</button>
+      </form>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

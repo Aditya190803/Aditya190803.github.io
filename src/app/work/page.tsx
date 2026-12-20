@@ -6,7 +6,7 @@ import { CONCEPT_NOTE, caseStudies } from "@/lib/caseStudies";
 
 export const metadata: Metadata = {
   title: "Case studies",
-  description: "Concept case studies by Aditya Mer: a café website, a handloom online store and a dental clinic booking system, each with a working demo.",
+  description: "Concept case studies by Aditya Mer: an AI document assistant, a private bank statement analyser, a SaaS launch page and a café website, each with a working demo.",
   alternates: { canonical: "/work" },
 };
 

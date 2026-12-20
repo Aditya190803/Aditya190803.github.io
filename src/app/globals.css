@@ -609,7 +609,7 @@ a:hover .i-down{translate:0 3px}
 }
 
 /* Case studies (concept projects) */
-.cs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+.cs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 40px}
 .cs-card{display:flex;flex-direction:column;gap:10px}
 .cs-card h3{font-size:24px;line-height:1.15;font-weight:400;letter-spacing:-.02em}
 .cs-card .sector{color:var(--ink-3);margin-top:10px}

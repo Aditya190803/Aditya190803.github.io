@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kosh · See where your money went (demo)</title>
+  <meta name="description" content="Kosh turns a bank statement into a spending dashboard, privately in the browser. A concept project by Aditya Mer for a fictional client." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#111111" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="demo-bar" role="note">Concept tool by <a href="https://www.adityamer.dev/work/kosh">Aditya Mer</a> for a fictional client. Your file is read in this browser tab and never uploaded anywhere.</div>
+  <header class="top">
+    <a class="logo" href="./"><img src="assets/favicon.svg" alt="" width="28" height="28" />Kosh</a>
+    <span class="tag">Private: nothing leaves your browser</span>
+    <div class="top-actions" id="top-actions" hidden>
+      <button class="btn btn-line" id="export" type="button">Export CSV</button>
+      <button class="btn btn-line" id="reset" type="button">New statement</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" id="intro">
+      <div class="intro-copy">
+        <h1>See where your money went.</h1>
+        <p class="lead">Drop in a bank statement. Kosh sorts every transaction into categories, finds the subscriptions you forgot about and shows your month at a glance.</p>
+        <ul class="points">
+          <li>Reads CSV exports and most PDF statements from Indian banks</li>
+          <li>Works offline after the page loads. No sign-up, no upload</li>
+          <li>Fix any category and the totals update at once</li>
+        </ul>
+      </div>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-describedby="drop-help">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 32V10m0 0-8 8m8-8 8 8M10 30v6a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4v-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <b>Drop a statement here</b>
+        <span id="drop-help">CSV or PDF, or click to choose a file</span>
+        <input type="file" id="file" accept=".csv,.pdf,text/csv,application/pdf" hidden />
+        <div class="or">or</div>
+        <button class="btn" id="sample" type="button">Try a sample statement</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="dash" id="dash" hidden aria-label="Your spending">
+      <div class="dash-head">
+        <div>
+          <p class="eyebrow" id="period"></p>
+          <h2 id="headline"></h2>
+        </div>
+        <p class="note" id="read-note"></p>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="cols">
+        <article class="card wide">
+          <h3>Money in and out, by month</h3>
+          <div class="legend"><span class="k in"></span>In <span class="k out"></span>Out</div>
+          <div class="chart" id="chart"></div>
+        </article>
+        <article class="card">
+          <h3>Where it went</h3>
+          <ul class="bars" id="cats"></ul>
+        </article>
+        <article class="card">
+          <h3>Recurring payments</h3>
+          <p class="muted small" id="rec-sum"></p>
+          <ul class="list" id="recurring"></ul>
+        </article>
+        <article class="card">
+          <h3>Top merchants</h3>
+          <ul class="list" id="merchants"></ul>
+        </article>
+        <article class="card">
+          <h3>Biggest spends</h3>
+          <ul class="list" id="biggest"></ul>
+        </article>
+      </div>
+
+      <article class="card tx">
+        <div class="tx-head">
+          <h3>Transactions</h3>
+          <div class="tx-tools">
+            <label class="sr" for="q">Search transactions</label>
+            <input id="q" type="search" placeholder="Search merchant or description" />
+            <label class="sr" for="cat-filter">Category</label>
+            <select id="cat-filter"><option value="">All categories</option></select>
+          </div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th scope="col">Date</th><th scope="col">Merchant</th><th scope="col">Category</th><th scope="col" class="num">Amount</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="muted small" id="tx-count"></p>
+      </article>
+    </section>
+  </main>
+  <footer class="foot"><span>Kosh is a fictional product. Not financial advice.</span><span>Designed and built by <a href="https://www.adityamer.dev">Aditya Mer</a>.</span></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
