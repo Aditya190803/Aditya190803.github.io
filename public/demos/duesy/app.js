@@ -1,3 +1,4 @@
+import { startTrail } from "./trail.js";
 import { INVOICES, PLANS, TONES, advance, inr, lateMoney, planPrice } from "./logic.js";
 
 const $ = (s) => document.querySelector(s);
@@ -108,3 +109,4 @@ document.querySelectorAll("[data-join]").forEach((form) => {
 const io = "IntersectionObserver" in window && !reduce ? new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" }) : null;
 document.querySelectorAll("section > h2, .steps li, .feat, .plan-wrap, .calc-box, .faq-list").forEach((el) => { if (io) { el.classList.add("rv"); io.observe(el); } });
 $("#year").textContent = new Date().getFullYear();
+startTrail();
