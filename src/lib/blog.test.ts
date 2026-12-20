@@ -15,6 +15,10 @@ describe("blog", () => {
     expect(getPosts().every((p) => SLUG.test(p.slug))).toBe(true);
   });
 
+  it("reads front matter after a byte-order mark", () => {
+    expect(parseFrontMatter("\uFEFF---\ndraft: true\n---\nBody").data.draft).toBe("true");
+  });
+
   it("works without front matter", () => {
     expect(parseFrontMatter("just text").data).toEqual({});
   });

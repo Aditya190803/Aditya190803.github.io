@@ -109,6 +109,9 @@ export function parsePdfLines(lines) {
   const rows = []; let skipped = 0, guessed = 0, prevBal = null;
   const dateRe = /^(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{1,2}[\s\-][A-Za-z]{3}[a-z]*[\s\-,]+\d{2,4})\s+/;
   const amtRe = /(\d{1,3}(?:,\d{2,3})*(?:\.\d{2})|\d+\.\d{2})(?:\s*(Cr|Dr))?/gi;
+  // The running balance only tells money in from money out when read oldest first, so flip newest-first statements.
+  const dates = lines.map((l) => dateRe.exec(l.replace(/\s+/g, " ").trim())).filter(Boolean).map((m) => parseDate(m[1])).filter(Boolean);
+  if (dates.length > 1 && dates[0] > dates.at(-1)) lines = [...lines].reverse();
   for (const raw of lines) {
     const line = raw.replace(/\s+/g, " ").trim();
     const dm = dateRe.exec(line);
@@ -117,18 +120,19 @@ export function parsePdfLines(lines) {
     const amounts = [...line.matchAll(amtRe)];
     if (!date || amounts.length < 2) { skipped++; continue; }
     const bal = money(amounts.at(-1)[1]);
-    // Amounts before the balance: one amount column, or separate debit and credit columns where one is 0.00.
-    const cands = amounts.slice(0, -1).filter((a) => money(a[1]) > 0);
+    // The amount is the column right before the balance, or one of two debit/credit columns where the other is 0.00.
+    // Numbers earlier in the line belong to the narration and are never used.
+    const twoCols = amounts.length > 2 && (money(amounts.at(-2)[1]) === 0 || money(amounts.at(-3)[1]) === 0);
+    const cands = (twoCols ? [amounts.at(-3), amounts.at(-2)] : [amounts.at(-2)]).filter((a) => money(a[1]) > 0);
     if (!cands.length) { skipped++; continue; }
     const fits = prevBal !== null ? cands.filter((a) => Math.abs(Math.abs(prevBal - bal) - money(a[1])) < 0.01) : [];
     const pick = fits.at(-1) ?? cands.at(-1);
     const amt = money(pick[1]);
-    const twoCols = amounts.length > 2 && (money(amounts.at(-2)[1]) === 0 || money(amounts.at(-3)[1]) === 0);
     let narration = line.slice(dm[0].length, amounts.at(twoCols ? -3 : -2).index).replace(/\s+\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\s*/, " ").trim();
     let debit = 0, credit = 0;
-    if (fits.length) { if (bal < prevBal) debit = amt; else credit = amt; }
-    else if (/cr$/i.test(pick[0])) credit = amt;
+    if (/cr$/i.test(pick[0])) credit = amt;
     else if (/dr$/i.test(pick[0])) debit = amt;
+    else if (fits.length) { if (bal < prevBal) debit = amt; else credit = amt; }
     else if (amounts.length > 2 && pick === amounts.at(-2) && money(amounts.at(-3)[1]) === 0) credit = amt; // "debit 0.00, credit x"
     else if (amounts.length > 2 && pick === amounts.at(-3) && money(amounts.at(-2)[1]) === 0) debit = amt;  // "debit x, credit 0.00"
     else { guessed++; if (/\b(salary|sal|refund|interest|reversal|cashback|received|credit)\b/i.test(narration)) credit = amt; else debit = amt; }

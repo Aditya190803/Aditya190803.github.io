@@ -103,8 +103,14 @@ function setupBooking(site) {
   function fillTimes() {
     const keep = time.value;
     const slots = slotsFor(site.hours, date.value);
-    time.replaceChildren(...(slots.length ? slots.map((s) => new Option(pretty(s), s)) : [new Option("No times left that day", "")]));
+    const opts = slots.map((s) => new Option(pretty(s), s));
+    // If the chosen time has just passed, ask again rather than quietly picking the next one.
+    const expired = keep && !slots.includes(keep);
+    if (!slots.length) opts.push(new Option("No times left that day", ""));
+    else if (expired) opts.unshift(new Option("Choose another time", ""));
+    time.replaceChildren(...opts);
     if (slots.includes(keep)) time.value = keep;
+    else if (expired) time.value = "";
   }
   function refresh() {
     const now = mumbaiNow().date;

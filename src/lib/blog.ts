@@ -28,6 +28,7 @@ const DIR = path.join(process.cwd(), "content", "blog");
 
 /** Parses `key: value` front matter. Enough for the fields above, with no extra dependency. */
 export function parseFrontMatter(src: string): { data: Record<string, string>; body: string } {
+  src = src.replace(/^\uFEFF/, ""); // some editors save a byte-order mark before the first ---
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(src);
   if (!m) return { data: {}, body: src };
   const data: Record<string, string> = {};
@@ -41,7 +42,8 @@ export function parseFrontMatter(src: string): { data: Record<string, string>; b
 export const readingMinutes = (text: string) => Math.max(1, Math.round(text.trim().split(/\s+/).length / 220));
 
 /** Escapes text for use inside a double-quoted HTML attribute. */
-const attr = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// Marked hands over text that may already hold references like &amp;, so leave those alone.
+const attr = (v: string) => v.replace(/&(?!#?\w+;)/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** A post's URL comes from its filename, so filenames must be plain lowercase words joined by hyphens. */
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
