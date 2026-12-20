@@ -138,8 +138,7 @@ function drawTable() {
 
 /* Wiring */
 const drop = $("#drop"), file = $("#file");
-drop.addEventListener("click", (e) => { if (!e.target.closest("#sample")) file.click(); });
-drop.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target === drop) { e.preventDefault(); file.click(); } });
+$("#choose").addEventListener("click", () => file.click());
 file.addEventListener("change", () => file.files[0] && readFile(file.files[0]));
 ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));

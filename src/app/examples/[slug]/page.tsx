@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DemoFrame } from "@/components/DemoFrame";
-import { ExampleCover } from "@/components/ExampleCard";
 import { ArrowIcon, GitHubIcon, OutIcon } from "@/components/icons";
 import { Field } from "@/components/ScrollFx";
 import { Rule, delay } from "@/components/Site";
@@ -97,9 +96,6 @@ export default async function ExamplePage({ params }: Props) {
           </div>
           <figcaption className="mono faint">The live demo, running in the page. Open it to try it properly.</figcaption>
         </figure>
-        <div className="cs-cover-mobile">
-          <ExampleCover e={e} large />
-        </div>
 
         <p className="cs-note mono">{EXAMPLE_NOTE}</p>
 

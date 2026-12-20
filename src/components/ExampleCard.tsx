@@ -4,14 +4,21 @@ import type { Example } from "@/lib/examples";
 import { ArrowIcon } from "./icons";
 import { delay } from "./Site";
 
-/** Colour tile for an example: what it is, on its own palette, marked as an example. */
+/** Colour tile for an example: its own logo, palette and name, marked as an example. */
 export function ExampleCover({ e, large = false }: { e: Example; large?: boolean }) {
   const vars = { "--cs-bg": e.colors.bg, "--cs-ink": e.colors.ink, "--cs-accent": e.colors.accent } as CSSProperties;
+  const logo = e.demo.replace(/index\.html$/, "assets/favicon.svg");
   return (
     <div className={`cs-cover${large ? " lg" : ""}`} style={vars} aria-hidden="true">
-      <span className="cs-badge mono">Example · working demo</span>
+      <span className="cs-top mono">
+        <span className="cs-brand">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={logo} alt="" width={32} height={32} />
+          {e.name}
+        </span>
+        <span>Example</span>
+      </span>
       <b>{e.kind}</b>
-      <span className="cs-kind mono">{e.name}</span>
     </div>
   );
 }
