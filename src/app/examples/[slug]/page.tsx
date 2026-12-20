@@ -76,9 +76,11 @@ export default async function ExamplePage({ params }: Props) {
               {p.label} <OutIcon />
             </a>
           ))}
-          <a className="ghlink" href={e.repo} {...ext} aria-label={`${e.name} source code on GitHub`} title="Source on GitHub">
-            <GitHubIcon />
-          </a>
+          {e.repo && (
+            <a className="ghlink" href={e.repo} {...ext} aria-label={`${e.name} source code on GitHub`} title="Source on GitHub">
+              <GitHubIcon />
+            </a>
+          )}
         </div>
       </section>
 

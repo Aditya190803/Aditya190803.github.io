@@ -139,7 +139,7 @@ export function Examples() {
     <Section
       id="examples"
       title="What I can build"
-      sub="Working examples you can open and use: an AI assistant, a finance tool, a launch page and a small-business site."
+      sub="Working examples you can open and use: a finance tool, a product launch page and a small-business website."
     >
       <div className="cs-grid">
         {examples.map((e, i) => (

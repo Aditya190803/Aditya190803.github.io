@@ -38,7 +38,7 @@ A fast, modern portfolio built with Next.js 16, React 19, Tailwind CSS v4, and F
 The home page shows the three newest posts, and the sitemap and RSS feed pick new posts up on the next build.
 
 ## Example projects
-Each example has its own repository (`demo-docket`, `demo-kosh`, `demo-duesy-landing`,
-`demo-cafe-website`) with tests and a README. The built files are copied into
+Each example has its own source (`demo-kosh`, `demo-duesy-landing`, `demo-cafe-website`)
+with tests and a README. The built files are copied into
 `public/demos/<name>/` so they go live with this site. They are examples, not client work, and
 every page says so.

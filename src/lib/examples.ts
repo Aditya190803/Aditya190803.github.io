@@ -16,7 +16,8 @@ export interface Example {
   demo: string;
   /** Extra pages of the demo worth opening. */
   demoPages?: { label: string; href: string }[];
-  repo: string;
+  /** Source repository, once it exists. */
+  repo?: string;
   year: string;
   colors: { bg: string; ink: string; accent: string };
   /** Who would use something like this. */
@@ -35,58 +36,6 @@ export const EXAMPLE_NOTE =
 
 export const examples: Example[] = [
   {
-    slug: "docket",
-    kind: "AI document assistant",
-    name: "Docket",
-    category: "AI and documents",
-    service: "AI and data work",
-    hook: "Ask a question about your documents and get an answer with the page it came from.",
-    summary: "Ranks passages in the browser, then writes an answer with Claude that cites every page it used.",
-    demo: "/demos/docket/index.html",
-    repo: "https://github.com/Aditya190803/demo-docket",
-    year: "2026",
-    colors: { bg: "#13242e", ink: "#fbfbf2", accent: "#d6127e" },
-    forWho:
-      "Firms and teams that answer the same questions all day from their own documents: handbooks, policies, contracts, circulars. The demo loads a made-up accounting firm's client handbook.",
-    problem: [
-      "The answers already exist in a document, but nobody reads a 40-page handbook.",
-      "A chatbot that makes things up is worse than none, above all for financial or legal topics.",
-      "Some documents can't be uploaded to a third-party service without people knowing.",
-    ],
-    approach: [
-      {
-        title: "Every answer shows its page",
-        body: "Each answer carries page chips. Tapping one opens the page with the passage marked, so people can check an answer in seconds instead of taking it on trust.",
-      },
-      {
-        title: "Search first, AI second",
-        body: "Passages are ranked with BM25 in the browser, which works offline and costs nothing. Only the six best passages go to Claude, with citations turned on, so it answers from the document and not from memory.",
-      },
-      {
-        title: "Say so when the answer isn't there",
-        body: "The model is told to answer only from the passages and to say plainly when they don't cover the question. Refusals and API errors get plain messages, and server-side fallbacks are on.",
-      },
-      {
-        title: "Documents stay put",
-        body: "PDFs are read in the browser with pdf.js. Nothing is uploaded; only the matching passages are sent with a question, and only in Ask Claude mode.",
-      },
-    ],
-    built: [
-      "Offline answers: passage ranking, best sentences and highlighted matches",
-      "Ask Claude: streamed answers with page citations, using claude-opus-5-5",
-      "Document viewer with page tabs and the cited passage marked",
-      "Load your own PDF or text file, read in the browser",
-      "Suggested questions, and plain messages for missing keys, errors and refusals",
-    ],
-    shows: [
-      { value: "8 KB", label: "HTML, CSS and JS, compressed" },
-      { value: "6", label: "passages sent per question, never the whole file" },
-      { value: "0", label: "servers needed for the offline mode" },
-    ],
-    adapt: "For your business I would move the API key to a small server with sign-in, load your own documents, and log unanswered questions so you can see what's missing from them.",
-    stack: ["JavaScript modules", "BM25 search", "Claude API with citations", "pdf.js", "Node test runner"],
-  },
-  {
     slug: "kosh",
     kind: "Bank statement analyser",
     name: "Kosh",
@@ -95,7 +44,6 @@ export const examples: Example[] = [
     hook: "Drop in a bank statement and see where the money went, without uploading it anywhere.",
     summary: "Reads CSV and PDF statements from Indian banks in the browser, sorts every transaction and builds a spending dashboard.",
     demo: "/demos/kosh/index.html",
-    repo: "https://github.com/Aditya190803/demo-kosh",
     year: "2026",
     colors: { bg: "#111111", ink: "#ffffff", accent: "#b8f5d0" },
     forWho:
@@ -148,7 +96,6 @@ export const examples: Example[] = [
     hook: "A launch page that shows the product working in the first screen and turns visitors into a waitlist.",
     summary: "An animated app preview, a tone switcher, a calculator and rupee pricing with a yearly toggle, in plain HTML, CSS and JavaScript.",
     demo: "/demos/duesy/index.html",
-    repo: "https://github.com/Aditya190803/demo-duesy-landing",
     year: "2026",
     colors: { bg: "#0f3d2e", ink: "#f4f9f1", accent: "#c6f432" },
     forWho:
@@ -200,9 +147,8 @@ export const examples: Example[] = [
     hook: "A café site that answers “are you open, what's on, can I book?” on the first screen.",
     summary: "Live opening hours, a filterable menu, an events list and table booking, all edited from two plain files.",
     demo: "/demos/kora-coffee-house/index.html",
-    repo: "https://github.com/Aditya190803/demo-cafe-website",
     year: "2026",
-    colors: { bg: "#1f3a2e", ink: "#f7efe3", accent: "#c2643d" },
+    colors: { bg: "#1f3b63", ink: "#f6f5f1", accent: "#c8372d" },
     forWho:
       "Cafés, restaurants, salons and other local businesses that mostly live on Instagram. The demo is a site for Kora Coffee House, a made-up café in Mumbai.",
     problem: [

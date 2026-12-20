@@ -23,7 +23,6 @@ describe("examples", () => {
       expect(html).toMatch(/demo-bar/);
       expect(html).toMatch(/Example (project|landing page|website)/);
       expect(html).toContain(`/examples/${e.slug}`);
-      expect(html.toLowerCase()).not.toContain("northgate");
     }
   });
 });

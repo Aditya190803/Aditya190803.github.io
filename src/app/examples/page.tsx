@@ -6,7 +6,7 @@ import { EXAMPLE_NOTE, examples } from "@/lib/examples";
 
 export const metadata: Metadata = {
   title: "Examples of what I build",
-  description: "Working examples by Aditya Mer: an AI document assistant, a private bank statement analyser, a SaaS landing page and a café website, each with a live demo.",
+  description: "Working examples by Aditya Mer: a private bank statement analyser, a SaaS landing page and a café website, each with a live demo.",
   alternates: { canonical: "/examples" },
 };
 
