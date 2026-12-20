@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getPosts } from "@/lib/blog";
-import { caseStudies } from "@/lib/caseStudies";
+import { examples } from "@/lib/examples";
 import { profile } from "@/lib/data";
 
 export const dynamic = "force-static";
@@ -8,8 +8,8 @@ export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: { path: string; priority: number }[] = [
     { path: "", priority: 1 },
-    { path: "/work", priority: 0.8 },
-    ...caseStudies.map((c) => ({ path: `/work/${c.slug}`, priority: 0.7 })),
+    { path: "/examples", priority: 0.8 },
+    ...examples.map((e) => ({ path: `/examples/${e.slug}`, priority: 0.7 })),
     { path: "/projects", priority: 0.8 },
     { path: "/blog", priority: 0.7 },
     ...getPosts().map((p) => ({ path: `/blog/${p.slug}`, priority: 0.6 })),

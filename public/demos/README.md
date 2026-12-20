@@ -1,5 +1,5 @@
-# Demo client projects
+# Example projects
 
-Built copies of the four concept projects shown in the case studies at /work.
-The businesses are fictional. Each folder is a plain static site; edit the source repo
-(demo-*-client) and copy the files here again.
+Built copies of the four example projects shown at /examples. Each has its own repository
+(demo-docket, demo-kosh, demo-duesy-landing, demo-cafe-website) with tests and a README.
+Sample data in them is made up.

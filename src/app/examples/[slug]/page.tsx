@@ -1,83 +1,82 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CaseCover } from "@/components/CaseStudyCard";
 import { DemoFrame } from "@/components/DemoFrame";
+import { ExampleCover } from "@/components/ExampleCard";
 import { ArrowIcon, GitHubIcon, OutIcon } from "@/components/icons";
 import { Field } from "@/components/ScrollFx";
 import { Rule, delay } from "@/components/Site";
-import { CONCEPT_NOTE, caseStudies, caseStudyBySlug } from "@/lib/caseStudies";
 import { profile } from "@/lib/data";
+import { EXAMPLE_NOTE, exampleBySlug, examples } from "@/lib/examples";
 
 export const dynamicParams = false;
-export const generateStaticParams = () => caseStudies.map((c) => ({ slug: c.slug }));
+export const generateStaticParams = () => examples.map((e) => ({ slug: e.slug }));
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const c = caseStudyBySlug((await params).slug);
-  if (!c) return {};
+  const e = exampleBySlug((await params).slug);
+  if (!e) return {};
   return {
-    title: `${c.client} case study (concept)`,
-    description: `${c.hook} A concept project by ${profile.name}.`,
-    alternates: { canonical: `/work/${c.slug}` },
-    openGraph: { title: `${c.client}: ${c.kind} (concept project)`, description: c.summary, type: "article" },
+    title: `${e.kind}: ${e.name} (example)`,
+    description: `${e.hook} A working example by ${profile.name}.`,
+    alternates: { canonical: `/examples/${e.slug}` },
+    openGraph: { title: `${e.kind}, an example by ${profile.name}`, description: e.summary, type: "article" },
   };
 }
 
 const ext = { target: "_blank", rel: "noopener" } as const;
 
-export default async function CaseStudyPage({ params }: Props) {
-  const c = caseStudyBySlug((await params).slug);
-  if (!c) notFound();
-  const i = caseStudies.indexOf(c);
-  const next = caseStudies[(i + 1) % caseStudies.length];
+export default async function ExamplePage({ params }: Props) {
+  const e = exampleBySlug((await params).slug);
+  if (!e) notFound();
+  const next = examples[(examples.indexOf(e) + 1) % examples.length];
 
   return (
     <article className="cs-page">
       <section className="page-head">
         <Field />
-        <Link className="crumb mono rv" href="/work">
+        <Link className="crumb mono rv" href="/examples">
           <ArrowIcon />
-          Case studies
+          Examples
         </Link>
         <p className="cs-flag mono rv" style={delay(1)}>
-          Concept project · {c.client} is fictional
+          Example project · working demo
         </p>
         <h1 className="h1p rv mask" style={delay(1)}>
-          <span>{c.client}</span>
+          <span>{e.kind}</span>
         </h1>
         <p className="page-sub rv" style={delay(2)}>
-          {c.hook}
+          {e.hook}
         </p>
         <dl className="cs-facts mono rv" style={delay(3)}>
           <div>
-            <dt>Sector</dt>
-            <dd>{c.sector}</dd>
+            <dt>Name</dt>
+            <dd>{e.name}</dd>
           </div>
           <div>
-            <dt>Deliverable</dt>
-            <dd>{c.kind}</dd>
+            <dt>Kind of work</dt>
+            <dd>{e.service}</dd>
           </div>
           <div>
             <dt>Year</dt>
-            <dd>{c.year}</dd>
+            <dd>{e.year}</dd>
           </div>
           <div>
             <dt>Stack</dt>
-            <dd>{c.stack.join(", ")}</dd>
+            <dd>{e.stack.join(", ")}</dd>
           </div>
         </dl>
         <div className="actions rv" style={delay(4)}>
-          <a className="btn btn-ink" href={c.demo} {...ext}>
-            Open the live demo <OutIcon />
+          <a className="btn btn-ink" href={e.demo} {...ext}>
+            Try the demo <OutIcon />
           </a>
-          {c.demoPages?.map((p) => (
+          {e.demoPages?.map((p) => (
             <a className="btn btn-line" href={p.href} {...ext} key={p.href}>
               {p.label} <OutIcon />
             </a>
           ))}
-          <a className="ghlink" href={c.repo} {...ext} aria-label={`${c.client} source code on GitHub`} title="Source on GitHub">
+          <a className="ghlink" href={e.repo} {...ext} aria-label={`${e.name} source code on GitHub`} title="Source on GitHub">
             <GitHubIcon />
           </a>
         </div>
@@ -90,34 +89,34 @@ export default async function CaseStudyPage({ params }: Props) {
               <i />
               <i />
               <i />
-              <span>adityamer.dev{c.demo.replace(/\/index\.html$/, "")}</span>
+              <span>adityamer.dev{e.demo.replace(/\/index\.html$/, "")}</span>
             </div>
-            <DemoFrame src={c.demo} title={`${c.client} demo, live`} />
+            <DemoFrame src={e.demo} title={`${e.kind} demo, live`} />
           </div>
-          <figcaption className="mono faint">The live demo, running in the page. Open it to click around.</figcaption>
+          <figcaption className="mono faint">The live demo, running in the page. Open it to try it properly.</figcaption>
         </figure>
         <div className="cs-cover-mobile">
-          <CaseCover c={c} large />
+          <ExampleCover e={e} large />
         </div>
 
-        <p className="cs-note mono">{CONCEPT_NOTE}</p>
+        <p className="cs-note mono">{EXAMPLE_NOTE}</p>
 
         <div className="row">
-          <h2 className="mono">The client</h2>
-          <p className="cs-lead">{c.context}</p>
+          <h2 className="mono">Who it&apos;s for</h2>
+          <p className="cs-lead">{e.forWho}</p>
         </div>
         <div className="row">
-          <h2 className="mono">The problem</h2>
+          <h2 className="mono">The problem it solves</h2>
           <ul className="cs-list">
-            {c.problem.map((p) => (
+            {e.problem.map((p) => (
               <li key={p}>{p}</li>
             ))}
           </ul>
         </div>
         <div className="row">
-          <h2 className="mono">Decisions</h2>
+          <h2 className="mono">How it works</h2>
           <ol className="cs-steps">
-            {c.approach.map((a) => (
+            {e.approach.map((a) => (
               <li key={a.title}>
                 <h3>{a.title}</h3>
                 <p>{a.body}</p>
@@ -126,30 +125,27 @@ export default async function CaseStudyPage({ params }: Props) {
           </ol>
         </div>
         <div className="row">
-          <h2 className="mono">What I built</h2>
+          <h2 className="mono">What&apos;s in it</h2>
           <ul className="cs-list">
-            {c.built.map((b) => (
+            {e.built.map((b) => (
               <li key={b}>{b}</li>
             ))}
           </ul>
         </div>
         <div className="row">
           <h2 className="mono">By the numbers</h2>
-          <div>
-            <ul className="cs-stats">
-              {c.shows.map((s) => (
-                <li key={s.label}>
-                  <b>{s.value}</b>
-                  <span>{s.label}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="faint cs-small">Measured on the demo itself. There are no client results to report, because there is no client.</p>
-          </div>
+          <ul className="cs-stats">
+            {e.shows.map((s) => (
+              <li key={s.label}>
+                <b>{s.value}</b>
+                <span>{s.label}</span>
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="row">
-          <h2 className="mono">For a real client</h2>
-          <p className="cs-lead">{c.next}</p>
+          <h2 className="mono">Making it yours</h2>
+          <p className="cs-lead">{e.adapt}</p>
         </div>
       </section>
 
@@ -161,8 +157,8 @@ export default async function CaseStudyPage({ params }: Props) {
           <Link className="btn btn-ink" href="/#contact">
             Start a project <ArrowIcon />
           </Link>
-          <Link className="cue" href={`/work/${next.slug}`}>
-            Next case study: {next.client} <ArrowIcon />
+          <Link className="cue" href={`/examples/${next.slug}`}>
+            Next example: {next.kind} <ArrowIcon />
           </Link>
         </div>
       </section>

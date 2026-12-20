@@ -14,8 +14,8 @@ import {
   services,
   steps,
 } from "@/lib/data";
-import { caseStudies } from "@/lib/caseStudies";
-import { CaseStudyCard } from "./CaseStudyCard";
+import { examples } from "@/lib/examples";
+import { ExampleCard } from "./ExampleCard";
 import { ArrowIcon, DownIcon, GitHubIcon, LockIcon, OutIcon, PlusIcon } from "./icons";
 import { Field } from "./ScrollFx";
 import { Rule, Section, delay } from "./Site";
@@ -134,21 +134,21 @@ export function Work() {
   );
 }
 
-export function CaseStudies() {
+export function Examples() {
   return (
     <Section
-      id="case-studies"
-      title="Case studies"
-      sub="Concept projects for fictional businesses, each with a written brief, the decisions behind it and a working demo."
+      id="examples"
+      title="What I can build"
+      sub="Working examples you can open and use: an AI assistant, a finance tool, a launch page and a small-business site."
     >
       <div className="cs-grid">
-        {caseStudies.map((c, i) => (
-          <CaseStudyCard c={c} i={i} key={c.slug} />
+        {examples.map((e, i) => (
+          <ExampleCard e={e} i={i} key={e.slug} />
         ))}
       </div>
       <div className="links sec-foot">
-        <Link href="/work">
-          All case studies <ArrowIcon />
+        <Link href="/examples">
+          How each one works <ArrowIcon />
         </Link>
       </div>
     </Section>
@@ -216,12 +216,12 @@ export function Services() {
               </div>
               <p className="ex mono">
                 Example <Link href={s.example.href}>{s.example.label}</Link>
-                {caseStudies
-                  .filter((c) => c.service === s.title)
-                  .map((c) => (
-                    <span key={c.slug}>
-                      {" · Concept "}
-                      <Link href={`/work/${c.slug}`}>{c.client}</Link>
+                {examples
+                  .filter((e) => e.service === s.title)
+                  .map((e) => (
+                    <span key={e.slug}>
+                      {" · Demo "}
+                      <Link href={`/examples/${e.slug}`}>{e.kind}</Link>
                     </span>
                   ))}
               </p>

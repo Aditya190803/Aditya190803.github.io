@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Docket · Ask your documents (demo)</title>
-  <meta name="description" content="Docket answers questions about a firm's documents and shows the page each answer came from. A concept project by Aditya Mer for a fictional client." />
+  <meta name="description" content="Docket answers questions about your documents and shows the page each answer came from. An example project by Aditya Mer." />
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#13242e" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -14,10 +14,10 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="demo-bar" role="note">Concept tool by <a href="https://www.adityamer.dev/work/docket">Aditya Mer</a> for Northgate Advisory, a fictional firm. Documents stay in your browser; with your own API key, a question and the matching passages go to Anthropic's API.</div>
+  <div class="demo-bar" role="note">Example project by <a href="https://www.adityamer.dev/examples/docket">Aditya Mer</a>. The sample handbook is made up. Documents stay in your browser; with your own API key, a question and the matching passages go to Anthropic's API.</div>
   <header class="top">
     <a class="logo" href="./"><img src="assets/favicon.svg" alt="" width="30" height="30" />Docket</a>
-    <span class="for">for Northgate Advisory</span>
+    <span class="for">Ask your documents</span>
     <div class="mode" role="group" aria-label="Answer mode">
       <button type="button" class="seg" aria-pressed="true" data-mode="local">Quick answers</button>
       <button type="button" class="seg" aria-pressed="false" data-mode="claude">Ask Claude</button>
@@ -29,7 +29,7 @@
       <div class="doc-head">
         <div>
           <p class="eyebrow">Document</p>
-          <h2 id="doc-h">Northgate Advisory client handbook</h2>
+          <h2 id="doc-h">Sample: an accounting firm's client handbook</h2>
         </div>
         <label class="btn btn-line" for="file">Use my own PDF<input type="file" id="file" accept=".pdf,.txt,.md,application/pdf,text/plain" hidden /></label>
       </div>
@@ -47,7 +47,7 @@
       </div>
       <ol class="thread" id="thread" aria-live="polite">
         <li class="hello">
-          <b>Ask anything about the handbook.</b>
+          <b>Ask anything about this document.</b>
           <span>Every answer shows the page it came from. Try one of these:</span>
           <div class="suggest" id="suggest"></div>
         </li>

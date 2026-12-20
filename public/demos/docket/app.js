@@ -85,7 +85,7 @@ async function answerWithClaude(question, box) {
       output_config: { effort: "low" },
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
-      system: "You answer questions about a firm's client handbook for its clients. Use only the documents provided. If they don't contain the answer, say that plainly and suggest asking the engagement partner. Answer in two to four short sentences, in plain English, and cite the passages you rely on.",
+      system: "You answer questions about the documents a user has loaded. Use only the documents provided. If they don't contain the answer, say that plainly and suggest who might know. Answer in two to four short sentences, in plain English, and cite the passages you rely on.",
       messages: [{
         role: "user",
         content: [
@@ -171,4 +171,4 @@ $("#file").addEventListener("change", async (e) => {
   }
 });
 
-fetch("data/handbook.json").then((r) => r.json()).then((d) => setDoc("Northgate Advisory client handbook", d.pages)).catch(() => { $("#doc-status").textContent = "Couldn't load the sample handbook. Please refresh."; });
+fetch("data/handbook.json").then((r) => r.json()).then((d) => setDoc("Sample: an accounting firm's client handbook", d.pages)).catch(() => { $("#doc-status").textContent = "Couldn't load the sample handbook. Please refresh."; });

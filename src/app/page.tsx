@@ -1,5 +1,5 @@
 import { Contact } from "@/components/Contact";
-import { About, CaseStudies, Faq, Hero, Projects, Research, Services, Work } from "@/components/Home";
+import { About, Examples, Faq, Hero, Projects, Research, Services, Work } from "@/components/Home";
 import { LatestPosts } from "@/components/LatestPosts";
 
 export default function Home() {
@@ -7,7 +7,7 @@ export default function Home() {
     <>
       <Hero />
       <Work />
-      <CaseStudies />
+      <Examples />
       <Projects />
       <Services />
       <About />

@@ -144,7 +144,7 @@ file.addEventListener("change", () => file.files[0] && readFile(file.files[0]));
 ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", (e) => { const f = e.dataTransfer?.files?.[0]; if (f) readFile(f); });
-$("#sample").addEventListener("click", () => { const r = parseCSV(sampleCSV()); load(r.rows, `Showing a made-up sample statement for a fictional person, ${r.rows.length} transactions.`); });
+$("#sample").addEventListener("click", () => { const r = parseCSV(sampleCSV()); load(r.rows, `Showing a made-up sample statement, ${r.rows.length} transactions.`); });
 $("#q").addEventListener("input", drawTable);
 $("#cat-filter").addEventListener("change", drawTable);
 $("#reset").addEventListener("click", () => { rows = []; file.value = ""; status(""); $("#dash").hidden = true; $("#intro").hidden = false; $("#top-actions").hidden = true; window.scrollTo(0, 0); });

@@ -1,59 +1,62 @@
-// Case studies. All three are concept projects for fictional clients, and every page says so.
+// Example projects: working things I built to show what I can make. None is client work,
+// and every page says so. Sample data inside them is made up.
 
-export interface CaseStudy {
+export interface Example {
   slug: string;
-  client: string;
-  sector: string;
+  /** What it is, in plain words: the card's title. */
   kind: string;
+  /** The example's own name. */
+  name: string;
+  category: string;
   /** Matches a service on the home page. */
   service: string;
-  /** One line that leads with what the work does. */
   hook: string;
   summary: string;
   /** Live demo, served from /public/demos. */
   demo: string;
-  /** Extra pages of the demo worth opening, such as an admin screen. */
+  /** Extra pages of the demo worth opening. */
   demoPages?: { label: string; href: string }[];
   repo: string;
   year: string;
-  /** Cover colours for the card and page. */
   colors: { bg: string; ink: string; accent: string };
-  context: string;
+  /** Who would use something like this. */
+  forWho: string;
   problem: string[];
   approach: { title: string; body: string }[];
   built: string[];
   shows: { value: string; label: string }[];
-  next: string;
+  /** How I'd adapt it for a real business. */
+  adapt: string;
   stack: string[];
 }
 
-export const CONCEPT_NOTE =
-  "Concept project. The client is fictional: I set the brief myself to show how I would approach this kind of work. There are no real users, sales or reviews behind it.";
+export const EXAMPLE_NOTE =
+  "Example project. I built this to show what I can make for a business like yours. It isn't client work, and any sample data in it is made up.";
 
-export const caseStudies: CaseStudy[] = [
+export const examples: Example[] = [
   {
     slug: "docket",
-    client: "Northgate Advisory",
-    sector: "Accounting firm",
     kind: "AI document assistant",
+    name: "Docket",
+    category: "AI and documents",
     service: "AI and data work",
-    hook: "Clients ask the firm's handbook a question and get an answer with the page it came from.",
-    summary: "Ranks the handbook's passages in the browser, then writes an answer with Claude, citing each page it used.",
+    hook: "Ask a question about your documents and get an answer with the page it came from.",
+    summary: "Ranks passages in the browser, then writes an answer with Claude that cites every page it used.",
     demo: "/demos/docket/index.html",
-    repo: "https://github.com/Aditya190803/demo-northgate-docs-client",
+    repo: "https://github.com/Aditya190803/demo-docket",
     year: "2026",
     colors: { bg: "#13242e", ink: "#fbfbf2", accent: "#d6127e" },
-    context:
-      "Northgate Advisory is a fictional firm of accountants with a few hundred individual and small-business clients. In the brief, its partners answer the same questions all year: deadlines, fees, which documents to send.",
+    forWho:
+      "Firms and teams that answer the same questions all day from their own documents: handbooks, policies, contracts, circulars. The demo loads a made-up accounting firm's client handbook.",
     problem: [
-      "Clients email or call with questions the client handbook already answers.",
-      "A chatbot that makes things up is worse than no chatbot for a firm that gives financial advice.",
-      "Client documents can't be sent to a third-party service without the client knowing.",
+      "The answers already exist in a document, but nobody reads a 40-page handbook.",
+      "A chatbot that makes things up is worse than none, above all for financial or legal topics.",
+      "Some documents can't be uploaded to a third-party service without people knowing.",
     ],
     approach: [
       {
         title: "Every answer shows its page",
-        body: "Each answer carries page chips. Tapping one opens the page with the passage marked, so a client can check the answer in seconds instead of taking it on trust.",
+        body: "Each answer carries page chips. Tapping one opens the page with the passage marked, so people can check an answer in seconds instead of taking it on trust.",
       },
       {
         title: "Search first, AI second",
@@ -61,7 +64,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         title: "Say so when the answer isn't there",
-        body: "The model is told to answer only from the passages and to send the client to their partner when the handbook doesn't cover it. Refusals and API errors get plain messages, and server-side fallbacks are on.",
+        body: "The model is told to answer only from the passages and to say plainly when they don't cover the question. Refusals and API errors get plain messages, and server-side fallbacks are on.",
       },
       {
         title: "Documents stay put",
@@ -72,35 +75,35 @@ export const caseStudies: CaseStudy[] = [
       "Offline answers: passage ranking, best sentences and highlighted matches",
       "Ask Claude: streamed answers with page citations, using claude-opus-5-5",
       "Document viewer with page tabs and the cited passage marked",
-      "Upload your own PDF or text file, read in the browser",
+      "Load your own PDF or text file, read in the browser",
       "Suggested questions, and plain messages for missing keys, errors and refusals",
     ],
     shows: [
       { value: "8 KB", label: "HTML, CSS and JS, compressed" },
       { value: "6", label: "passages sent per question, never the whole file" },
-      { value: "0", label: "servers to run for the offline mode" },
+      { value: "0", label: "servers needed for the offline mode" },
     ],
-    next: "For a real firm I would move the API key to a small server with client sign-in, load the firm's own documents and circulars, and log unanswered questions so the handbook can grow.",
+    adapt: "For your business I would move the API key to a small server with sign-in, load your own documents, and log unanswered questions so you can see what's missing from them.",
     stack: ["JavaScript modules", "BM25 search", "Claude API with citations", "pdf.js", "Node test runner"],
   },
   {
     slug: "kosh",
-    client: "Kosh",
-    sector: "Personal finance startup",
     kind: "Bank statement analyser",
+    name: "Kosh",
+    category: "Finance tools",
     service: "Web apps and internal tools",
     hook: "Drop in a bank statement and see where the money went, without uploading it anywhere.",
     summary: "Reads CSV and PDF statements from Indian banks in the browser, sorts every transaction and builds a spending dashboard.",
     demo: "/demos/kosh/index.html",
-    repo: "https://github.com/Aditya190803/demo-kosh-statement-client",
+    repo: "https://github.com/Aditya190803/demo-kosh",
     year: "2026",
     colors: { bg: "#111111", ink: "#ffffff", accent: "#b8f5d0" },
-    context:
-      "Kosh is a fictional fintech team that wants a first product people can try without trusting it with their bank data: no sign-up, no upload, no server.",
+    forWho:
+      "Fintech products, accountants and finance teams who need to turn messy statements into something readable, and anyone who wants a private look at their own spending.",
     problem: [
       "Bank statements are long, and UPI narrations like \"UPI/4029.../SWIGGY/...\" are hard to read.",
       "Every bank exports a slightly different CSV, and many people only have the PDF.",
-      "People forget the subscriptions and EMIs that leave their account every month.",
+      "Subscriptions and EMIs that leave the account every month are easy to forget.",
     ],
     approach: [
       {
@@ -133,27 +136,27 @@ export const caseStudies: CaseStudy[] = [
       { value: "7", label: "tests on the parsing and analysis" },
       { value: "0", label: "bytes of the statement sent anywhere" },
     ],
-    next: "For a real product I would add parsers for each major bank's PDF layout, remember category fixes between visits, and offer a monthly email summary for people who choose to sign up.",
+    adapt: "For your product I would add readers for each major bank's PDF layout, remember category fixes between visits, and connect it to your own data or accounting system.",
     stack: ["JavaScript modules", "pdf.js", "CSV parsing", "HTML charts", "Node test runner"],
   },
   {
     slug: "duesy",
-    client: "Duesy",
-    sector: "SaaS startup",
-    kind: "Launch landing page",
+    kind: "SaaS landing page",
+    name: "Duesy",
+    category: "Websites",
     service: "Websites for organisations and firms",
     hook: "A launch page that shows the product working in the first screen and turns visitors into a waitlist.",
     summary: "An animated app preview, a tone switcher, a calculator and rupee pricing with a yearly toggle, in plain HTML, CSS and JavaScript.",
     demo: "/demos/duesy/index.html",
-    repo: "https://github.com/Aditya190803/demo-duesy-saas-client",
+    repo: "https://github.com/Aditya190803/demo-duesy-landing",
     year: "2026",
     colors: { bg: "#0f3d2e", ink: "#f4f9f1", accent: "#c6f432" },
-    context:
-      "Duesy is a fictional two-person startup building an app that chases unpaid invoices for Indian small businesses over WhatsApp and email. Before launch they need a page that explains the product in five seconds and collects sign-ups.",
+    forWho:
+      "Startups and product teams getting ready to launch. The demo is a page for Duesy, a made-up app that chases unpaid invoices over WhatsApp and email.",
     problem: [
       "A product that isn't built yet has no screenshots to show.",
-      "Business owners skim: the page has to make its point before they scroll.",
-      "Founders want to test pricing interest before they set prices in stone.",
+      "Visitors skim, so the page has to make its point before they scroll.",
+      "Founders want to test interest and pricing before they set them in stone.",
     ],
     approach: [
       {
@@ -170,7 +173,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         title: "One action everywhere",
-        body: "Every button leads to the same waitlist form, which validates the email inline. Light and dark themes follow the visitor's setting.",
+        body: "Every button leads to the same waitlist form, which checks the email inline. Light and dark themes follow the visitor's setting.",
       },
     ],
     built: [
@@ -185,28 +188,28 @@ export const caseStudies: CaseStudy[] = [
       { value: "4", label: "tests on pricing, calculator and preview logic" },
       { value: "0", label: "frameworks or build steps" },
     ],
-    next: "For a real launch I would connect the waitlist to the founders' email tool, add analytics on the pricing toggle, and set up the page for sharing with a proper preview image.",
+    adapt: "For your launch I would build the preview from your real product, connect the waitlist to your email tool, and add analytics so you can see which plan people look at.",
     stack: ["HTML", "CSS", "JavaScript modules", "Node test runner"],
   },
   {
-    slug: "kora-coffee-house",
-    client: "Kora Coffee House",
-    sector: "Neighbourhood café",
-    kind: "Small-business website",
+    slug: "cafe-website",
+    kind: "Café website",
+    name: "Kora Coffee House",
+    category: "Websites",
     service: "Websites for organisations and firms",
-    hook: "A café site that answers “are you open, what's on, can I book?” in the first screen.",
+    hook: "A café site that answers “are you open, what's on, can I book?” on the first screen.",
     summary: "Live opening hours, a filterable menu, an events list and table booking, all edited from two plain files.",
     demo: "/demos/kora-coffee-house/index.html",
-    repo: "https://github.com/Aditya190803/demo-kora-cafe-client",
+    repo: "https://github.com/Aditya190803/demo-cafe-website",
     year: "2026",
     colors: { bg: "#1f3a2e", ink: "#f7efe3", accent: "#c2643d" },
-    context:
-      "Kora is a fictional 30-seat café in Bandra West, Mumbai. In the brief, its only web presence is an Instagram page, and the owner answers the same three questions in DMs every day.",
+    forWho:
+      "Cafés, restaurants, salons and other local businesses that mostly live on Instagram. The demo is a site for Kora Coffee House, a made-up café in Mumbai.",
     problem: [
-      "Visitors can't tell from a phone whether the café is open right now.",
-      "The menu lives in a photo of a chalkboard, so it can't be searched and goes out of date.",
-      "Group and brunch bookings come in by DM and get missed on busy days.",
-      "The owner wants to change prices and events without paying a developer each time.",
+      "Visitors can't tell from a phone whether the place is open right now.",
+      "Menus live in photos, so they can't be searched and go out of date.",
+      "Bookings come in by message and get missed on busy days.",
+      "Owners want to change prices and events without paying a developer each time.",
     ],
     approach: [
       {
@@ -215,11 +218,11 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         title: "Content in files the owner can edit",
-        body: "Menu, prices, hours and events live in two JSON files. No CMS to log in to and nothing to host. For a real client I would add a simple editor on top or move the same fields into a spreadsheet.",
+        body: "Menu, prices, hours and events live in two plain files. No CMS to log in to and nothing to host.",
       },
       {
         title: "A booking form that knows the hours",
-        body: "Time slots follow each day's opening hours, so nobody can request 10 pm on a Sunday. The form checks fields inline and tells people what to fix.",
+        body: "Time slots follow each day's opening hours, so nobody can request 10 pm on a Sunday. The form checks fields inline and says what to fix.",
       },
       {
         title: "No framework",
@@ -228,19 +231,19 @@ export const caseStudies: CaseStudy[] = [
     ],
     built: [
       "“Open now” badge and an opening-hours table that marks today",
-      "Menu with sections, keyboard-friendly tabs and vegetarian, vegan and favourites filters",
+      "Menu with sections, keyboard-friendly tabs and dietary filters",
       "Events list that hides past events by itself",
-      "Table booking with day-aware time slots and inline validation",
-      "Café structured data for search engines, and reduced-motion support",
+      "Table booking with day-aware time slots and inline checks",
+      "Structured data for search engines, and reduced-motion support",
     ],
     shows: [
       { value: "7 KB", label: "HTML, CSS and JS, compressed" },
       { value: "0", label: "frameworks or build steps" },
       { value: "2", label: "files the owner edits" },
     ],
-    next: "For a real café I would connect the booking form to WhatsApp or email, add a photo gallery, and set up the Google Business profile so hours match everywhere.",
+    adapt: "For your business I would send bookings to WhatsApp or email, add your photos, and set up your Google Business profile so your hours match everywhere.",
     stack: ["HTML", "CSS", "JavaScript modules", "JSON content", "Node test runner"],
   },
 ];
 
-export const caseStudyBySlug = (slug: string) => caseStudies.find((c) => c.slug === slug);
+export const exampleBySlug = (slug: string) => examples.find((e) => e.slug === slug);

@@ -6,9 +6,9 @@ A fast, modern portfolio built with Next.js 16, React 19, Tailwind CSS v4, and F
 - Repo: https://github.com/Aditya190803/Aditya190803.github.io
 
 ## Features
-- Hero, Work, Case studies, Projects, Services, About, Research, Writing, FAQ and Contact sections
-- Case studies at `/work`, with a live, scaled-down preview of each demo (data in `src/lib/caseStudies.ts`)
-- Demo client projects served from `public/demos/` (concept work for fictional businesses, clearly labelled)
+- Hero, Work, What I can build, Projects, Services, About, Research, Writing, FAQ and Contact sections
+- Examples at `/examples`: working demos of what I build, each with a write-up and a live, scaled-down preview (data in `src/lib/examples.ts`)
+- The demos themselves are served from `public/demos/` and labelled as examples, not client work
 - Blog at `/blog` with an RSS feed at `/blog/rss.xml`
 - Animated UI with Framer Motion and a bold, “brutalist” visual style
 - Single-source data model in src/lib/data.ts
@@ -37,7 +37,8 @@ A fast, modern portfolio built with Next.js 16, React 19, Tailwind CSS v4, and F
 
 The home page shows the three newest posts, and the sitemap and RSS feed pick new posts up on the next build.
 
-## Demo client projects
-Each demo has its own repository (`demo-*-client`) with tests and a README. The built files are
-copied into `public/demos/<name>/` so they go live with this site. They are fictional businesses,
-and every page says so.
+## Example projects
+Each example has its own repository (`demo-docket`, `demo-kosh`, `demo-duesy-landing`,
+`demo-cafe-website`) with tests and a README. The built files are copied into
+`public/demos/<name>/` so they go live with this site. They are examples, not client work, and
+every page says so.

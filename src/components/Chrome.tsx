@@ -7,7 +7,7 @@ import { Brand } from "./Site";
 
 const NAV = [
   { href: "/#work", label: "Work", match: "/#work" },
-  { href: "/work", label: "Case studies", match: "/work" },
+  { href: "/examples", label: "Examples", match: "/examples" },
   { href: "/projects", label: "Projects", match: "/projects" },
   { href: "/blog", label: "Blog", match: "/blog" },
   { href: "/resume", label: "Résumé", match: "/resume" },
