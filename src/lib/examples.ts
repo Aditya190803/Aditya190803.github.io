@@ -56,7 +56,7 @@ export const examples: Example[] = [
     approach: [
       {
         title: "Private by design",
-        body: "The file is read in the browser tab and never leaves it. pdf.js loads only when a PDF is chosen, and the page works offline after it loads.",
+        body: "The file is read in the browser tab and never leaves it. The PDF reader (pdf.js) is served from the same site, not a third-party CDN, and loads only when a PDF is chosen.",
       },
       {
         title: "Read what banks actually export",

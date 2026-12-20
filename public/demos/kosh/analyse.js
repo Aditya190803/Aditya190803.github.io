@@ -106,7 +106,7 @@ export function parseCSV(text) {
  * amounts; the last amount is the running balance, and the change in balance says debit or credit.
  */
 export function parsePdfLines(lines) {
-  const rows = []; let skipped = 0, prevBal = null;
+  const rows = []; let skipped = 0, guessed = 0, prevBal = null;
   const dateRe = /^(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{1,2}[\s\-][A-Za-z]{3}[a-z]*[\s\-,]+\d{2,4})\s+/;
   const amtRe = /(\d{1,3}(?:,\d{2,3})*(?:\.\d{2})|\d+\.\d{2})(?:\s*(Cr|Dr))?/gi;
   for (const raw of lines) {
@@ -117,15 +117,25 @@ export function parsePdfLines(lines) {
     const amounts = [...line.matchAll(amtRe)];
     if (!date || amounts.length < 2) { skipped++; continue; }
     const bal = money(amounts.at(-1)[1]);
-    const amt = money(amounts.at(-2)[1]);
-    let narration = line.slice(dm[0].length, amounts.at(-2).index).replace(/\s+\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\s*/, " ").trim();
+    // Amounts before the balance: one amount column, or separate debit and credit columns where one is 0.00.
+    const cands = amounts.slice(0, -1).filter((a) => money(a[1]) > 0);
+    if (!cands.length) { skipped++; continue; }
+    const fits = prevBal !== null ? cands.filter((a) => Math.abs(Math.abs(prevBal - bal) - money(a[1])) < 0.01) : [];
+    const pick = fits.at(-1) ?? cands.at(-1);
+    const amt = money(pick[1]);
+    const twoCols = amounts.length > 2 && (money(amounts.at(-2)[1]) === 0 || money(amounts.at(-3)[1]) === 0);
+    let narration = line.slice(dm[0].length, amounts.at(twoCols ? -3 : -2).index).replace(/\s+\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\s*/, " ").trim();
     let debit = 0, credit = 0;
-    if (prevBal !== null && Math.abs(Math.abs(prevBal - bal) - amt) < 0.01) { if (bal < prevBal) debit = amt; else credit = amt; }
-    else if (/cr$/i.test(amounts.at(-2)[0])) credit = amt; else debit = amt;
+    if (fits.length) { if (bal < prevBal) debit = amt; else credit = amt; }
+    else if (/cr$/i.test(pick[0])) credit = amt;
+    else if (/dr$/i.test(pick[0])) debit = amt;
+    else if (amounts.length > 2 && pick === amounts.at(-2) && money(amounts.at(-3)[1]) === 0) credit = amt; // "debit 0.00, credit x"
+    else if (amounts.length > 2 && pick === amounts.at(-3) && money(amounts.at(-2)[1]) === 0) debit = amt;  // "debit x, credit 0.00"
+    else { guessed++; if (/\b(salary|sal|refund|interest|reversal|cashback|received|credit)\b/i.test(narration)) credit = amt; else debit = amt; }
     prevBal = bal;
     rows.push(enrich({ date, narration, debit, credit, balance: bal }));
   }
-  return { rows, skipped };
+  return { rows, skipped, guessed };
 }
 
 let seq = 0;
@@ -167,7 +177,9 @@ export function recurring(rows) {
     const steady = list.filter((r) => Math.abs(r.debit - median) <= median * 0.1).length / list.length;
     if (steady < 0.75) continue;
     const day = Math.round(list.reduce((s, r) => s + Number(r.date.slice(8)), 0) / list.length);
-    out.push({ name, amount: median, months: months.size, day, category: list[0].category, yearly: median * 12 });
+    // A merchant paid twice a month costs twice the median, so scale by payments per month.
+    const monthly = Math.round(median * (list.length / months.size));
+    out.push({ name, amount: monthly, months: months.size, day, category: list[0].category, yearly: monthly * 12 });
   }
   return out.sort((a, b) => b.amount - a.amount);
 }
@@ -175,5 +187,7 @@ export function recurring(rows) {
 /** CSV of the categorised transactions, for the export button. */
 export function toCSV(rows) {
   const q = (v) => `"${String(v ?? "").replaceAll('"', '""')}"`;
-  return ["Date,Description,Merchant,Category,Debit,Credit", ...rows.map((r) => [r.date, r.narration, r.merchant, r.category, r.debit || "", r.credit || ""].map(q).join(","))].join("\n");
+  // Text from a statement could start with = + - @, which spreadsheets run as a formula; a leading ' keeps it text.
+  const text = (v) => q(/^[=+\-@\t\r]/.test(String(v ?? "")) ? `'${v}` : v);
+  return ["Date,Description,Merchant,Category,Debit,Credit", ...rows.map((r) => [q(r.date), text(r.narration), text(r.merchant), text(r.category), q(r.debit || ""), q(r.credit || "")].join(","))].join("\n");
 }

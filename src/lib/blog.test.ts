@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { getPosts, parseFrontMatter, readingMinutes } from "./blog";
+import { getPosts, parseFrontMatter, readingMinutes, SLUG } from "./blog";
 
 describe("blog", () => {
   it("parses front matter and keeps the body", () => {
     const { data, body } = parseFrontMatter("---\ntitle: Hello: world\ndate: 2026-12-19\ndraft: false\n---\n\n# Body");
     expect(data).toEqual({ title: "Hello: world", date: "2026-12-19", draft: "false" });
     expect(body.trim()).toBe("# Body");
+  });
+
+  it("only accepts filenames that make clean web addresses", () => {
+    expect(SLUG.test("my-first-post")).toBe(true);
+    expect(SLUG.test("why-next#routing")).toBe(false);
+    expect(SLUG.test("R&D")).toBe(false);
+    expect(getPosts().every((p) => SLUG.test(p.slug))).toBe(true);
   });
 
   it("works without front matter", () => {

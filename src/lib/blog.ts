@@ -40,6 +40,12 @@ export function parseFrontMatter(src: string): { data: Record<string, string>; b
 
 export const readingMinutes = (text: string) => Math.max(1, Math.round(text.trim().split(/\s+/).length / 220));
 
+/** Escapes text for use inside a double-quoted HTML attribute. */
+const attr = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** A post's URL comes from its filename, so filenames must be plain lowercase words joined by hyphens. */
+export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 const md = new Marked({ gfm: true });
 // Links to other sites open in a new tab; headings get ids so they can be linked to.
 md.use({
@@ -47,7 +53,7 @@ md.use({
     link({ href, title, tokens }) {
       const text = this.parser.parseInline(tokens);
       const ext = /^https?:\/\//.test(href);
-      return `<a href="${href}"${title ? ` title="${title}"` : ""}${ext ? ' target="_blank" rel="noopener"' : ""}>${text}</a>`;
+      return `<a href="${attr(href)}"${title ? ` title="${attr(title)}"` : ""}${ext ? ' target="_blank" rel="noopener"' : ""}>${text}</a>`;
     },
     heading({ tokens, depth }) {
       const text = this.parser.parseInline(tokens);
@@ -58,9 +64,11 @@ md.use({
 });
 
 function load(file: string): Post {
+  const slug = file.replace(/\.md$/, "");
+  if (!SLUG.test(slug)) throw new Error(`content/blog/${file}: rename it using only lowercase letters, numbers and hyphens (for example my-first-post.md). The filename becomes the post's web address.`);
   const { data, body } = parseFrontMatter(fs.readFileSync(path.join(DIR, file), "utf8"));
   return {
-    slug: file.replace(/\.md$/, ""),
+    slug,
     title: data.title ?? file,
     date: data.date ?? "1970-01-01",
     summary: data.summary ?? "",

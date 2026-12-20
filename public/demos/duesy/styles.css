@@ -1,5 +1,6 @@
 :root{color-scheme:light dark;--bg:light-dark(#fbfcf8,#0a1712);--card:light-dark(#ffffff,#10231b);--ink:light-dark(#0b1f17,#e9f3ec);--muted:light-dark(#4b5f55,#a5bcb0);--line:light-dark(#dfe7e1,#1f3a2e);--forest:#0f3d2e;--lime:#c6f432;--lime-ink:#1c2a05;--coral:#ff7a59;--r:18px;--h:"Manrope",system-ui,sans-serif;--b:"Figtree",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--b);overflow-x:clip}
 a{color:inherit}
@@ -104,7 +105,8 @@ h1{font-size:clamp(40px,5.6vw,72px);letter-spacing:-.035em}
 /* Pricing */
 .pricing-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px}
 .bill{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
-.bill .chip{border-color:transparent;color:var(--ink)}
+.bill .chip{border-color:transparent}
+.bill .chip[aria-pressed=false]{color:var(--ink)}
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px;align-items:stretch}
 .plan{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:10px}
 .plan.popular{border:2px solid light-dark(var(--forest),var(--lime));box-shadow:0 30px 60px -40px #0f3d2e88}
@@ -146,7 +148,6 @@ h1{font-size:clamp(40px,5.6vw,72px);letter-spacing:-.035em}
 .nav{gap:12px}
 .join-inline .btn{flex:1 1 100%}
 .app-body{grid-template-columns:1fr;min-height:0}.app-side{display:none}.app-main{padding:14px}
-.row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.row .no{display:none}.row .st{grid-column:1/-1;justify-self:start}
 .toast{left:14px;right:14px;bottom:14px;width:auto}
 .grid{grid-template-columns:1fr}.feat.big{padding:22px}
 .kpis{grid-template-columns:1fr 1fr}.kpis div:last-child{display:none}
@@ -154,5 +155,9 @@ h1{font-size:clamp(40px,5.6vw,72px);letter-spacing:-.035em}
 .pricing-head{align-items:start}
 .faq summary{font-size:17px}
 .foot{flex-direction:column}
+}
+/* Narrow preview: phones, and laptops where the hero splits into two columns */
+@media (max-width:560px),(min-width:981px) and (max-width:1250px){
+.row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.row .no{display:none}.row .st{grid-column:1/-1;justify-self:start}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}.toast,.row{transition:none}}

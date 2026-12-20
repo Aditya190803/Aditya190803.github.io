@@ -99,6 +99,7 @@
         <p class="muted">Walk-ins are always welcome. Book ahead for groups of four or more, or for weekend brunch.</p>
       </div>
       <form id="book-form" novalidate>
+        <fieldset id="book-fields" disabled>
         <div class="row">
           <label>Name<input name="name" autocomplete="name" required /></label>
           <label>Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9+ ]{10,15}" /></label>
@@ -111,6 +112,7 @@
         <label>Anything we should know?<textarea name="note" rows="3" placeholder="High chair, birthday, a quiet corner…"></textarea></label>
         <button class="btn" type="submit">Request booking</button>
         <p class="form-msg" id="form-msg" role="status"></p>
+        </fieldset>
       </form>
     </section>
 

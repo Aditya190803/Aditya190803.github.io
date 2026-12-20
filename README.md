@@ -22,7 +22,7 @@ A fast, modern portfolio built with Next.js 16, React 19, Tailwind CSS v4, and F
 - Bun (preferred) or Node/npm
 
 ## Writing a blog post
-1. Add a Markdown file to `content/blog/`, for example `content/blog/my-post.md`. The file name becomes the URL.
+1. Add a Markdown file to `content/blog/`, for example `content/blog/my-post.md`. The file name becomes the URL, so use only lowercase letters, numbers and hyphens; the build stops with a message if a name has anything else.
 2. Start it with front matter:
    ```
    ---
@@ -38,7 +38,7 @@ A fast, modern portfolio built with Next.js 16, React 19, Tailwind CSS v4, and F
 The home page shows the three newest posts, and the sitemap and RSS feed pick new posts up on the next build.
 
 ## Example projects
-Each example has its own source (`demo-kosh`, `demo-duesy-landing`, `demo-cafe-website`)
-with tests and a README. The built files are copied into
-`public/demos/<name>/` so they go live with this site. They are examples, not client work, and
+This repository holds the deployed copies in `public/demos/<name>/`, which go live with this
+site. The sources, with their tests and READMEs, live in separate repositories
+(`demo-kosh`, `demo-duesy-landing`, `demo-cafe-website`) that aren't published yet. They are examples, not client work, and
 every page says so.

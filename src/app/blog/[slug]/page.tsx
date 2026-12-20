@@ -38,7 +38,7 @@ export default async function PostPage({ params }: Props) {
   };
   return (
     <article className="post">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <header className="page-head">
         <Field />
         <Link className="crumb mono rv" href="/blog">

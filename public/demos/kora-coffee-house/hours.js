@@ -13,13 +13,35 @@ export const pretty = (hhmm) => {
   return m ? `${h12}:${String(m).padStart(2, "0")} ${suffix}` : `${h12} ${suffix}`;
 };
 
-/** Current day and minute in Mumbai, whatever the visitor's own time zone. */
+/** Current date, day and minute in Mumbai, whatever the visitor's own time zone. */
 export function mumbaiNow(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Kolkata", weekday: "long", hour: "2-digit", minute: "2-digit", hour12: false,
+    timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit", weekday: "long", hour: "2-digit", minute: "2-digit", hour12: false,
   }).formatToParts(date);
   const get = (t) => parts.find((p) => p.type === t)?.value;
-  return { day: get("weekday"), minutes: (Number(get("hour")) % 24) * 60 + Number(get("minute")) };
+  return { date: `${get("year")}-${get("month")}-${get("day")}`, day: get("weekday"), minutes: (Number(get("hour")) % 24) * 60 + Number(get("minute")) };
+}
+
+/** A calendar date ("2027-01-09") moved by n days, without time zones getting involved. */
+export function addDays(iso, n) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Weekday name of a calendar date. */
+export const dayOf = (iso) => DAYS[new Date(`${iso}T00:00:00Z`).getUTCDay()];
+
+/** Half-hourly booking times for a date; for today, only times still ahead in Mumbai. */
+export function slotsFor(hours, iso, now = mumbaiNow()) {
+  const h = hours.find((x) => x.day === dayOf(iso));
+  if (!h) return [];
+  const slots = [];
+  for (let m = toMinutes(h.open); m <= toMinutes(h.close) - 60; m += 30) {
+    if (iso === now.date && m <= now.minutes) continue;
+    slots.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
+  }
+  return slots;
 }
 
 /** "Open now · until 8 pm", "Closed · opens 9 am tomorrow" and so on. */

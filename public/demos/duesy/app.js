@@ -100,6 +100,8 @@ document.querySelectorAll("[data-join]").forEach((form) => {
     msg.textContent = "You're on the list. (Demo only: nothing was saved or sent.)";
     form.reset();
   });
+  // The buttons start disabled in the HTML, so without this script the forms can't send anything.
+  form.querySelector("[type=submit]").disabled = false;
 });
 
 /* Reveal on scroll */

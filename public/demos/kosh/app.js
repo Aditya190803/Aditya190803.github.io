@@ -9,37 +9,56 @@ const dayLabel = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-IN"
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const COLORS = { Income: "#2f9e6b", "Food & dining": "#ff8a5b", Groceries: "#9ad36a", Transport: "#5aa9e6", Shopping: "#c77dff", "Bills & utilities": "#f2c14e", Rent: "#111111", Subscriptions: "#ef476f", "EMI & loans": "#8d6e63", Investments: "#2bb3a3", Health: "#e56b9f", Cash: "#9e9e9e", Transfers: "#b0bec5", Other: "#cfd8dc" };
 
-let rows = [], readNote = "";
+let rows = [], readNote = "", gen = 0; // gen: only the latest file read may fill the dashboard
 
 /* Loading a statement */
 async function readFile(file) {
+  const mine = ++gen;
   status(`Reading ${file.name}…`);
   try {
     if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") {
-      const lines = await pdfLines(await file.arrayBuffer());
+      const lines = await pdfLines(await file.arrayBuffer(), mine);
+      if (mine !== gen) return;
       const r = parsePdfLines(lines);
       if (!r.rows.length) throw new Error("No transactions found in that PDF. If it's a scanned image, try the CSV export from your bank instead.");
-      load(r.rows, `Read ${r.rows.length} transactions from ${file.name}${r.skipped ? `, skipped ${r.skipped} lines that didn't look like transactions` : ""}.`);
+      const notes = [r.skipped && `skipped ${r.skipped} lines that didn't look like transactions`, r.guessed && `guessed whether ${r.guessed} ${r.guessed === 1 ? "amount was" : "amounts were"} money in or out, so check ${r.guessed === 1 ? "it" : "them"}`].filter(Boolean);
+      load(r.rows, `Read ${r.rows.length} transactions from ${file.name}${notes.length ? `; ${notes.join(", and ")}` : ""}.`);
     } else {
-      const r = parseCSV(await file.text());
+      const text = await file.text();
+      if (mine !== gen) return;
+      const r = parseCSV(text);
       if (!r.rows.length) throw new Error(r.error ?? "No transactions found in that file.");
       load(r.rows, `Read ${r.rows.length} transactions from ${file.name}${r.skipped ? `, skipped ${r.skipped} rows` : ""}.`);
     }
   } catch (err) {
-    status(err.message || "Couldn't read that file.", true);
+    if (mine === gen) status(err.message || "Couldn't read that file.", true);
   }
 }
 
-/** Loads pdf.js from cdnjs only when a PDF is chosen, then groups text by line. */
-async function pdfLines(buffer) {
-  if (!window.pdfjsLib) {
+/**
+ * Loads the PDF reader only when a PDF is chosen, then groups text by line. pdf.js is served
+ * from this site (vendor/pdfjs), not a CDN, so a statement is only ever handed to code shipped here.
+ */
+let pdfjs = null;
+async function pdfLines(buffer, mine) {
+  if (!pdfjs) {
     status("Loading the PDF reader…");
-    await new Promise((ok, fail) => { const s = Object.assign(document.createElement("script"), { src: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", onload: ok, onerror: () => fail(new Error("Couldn't load the PDF reader. Check your connection, or use a CSV export.")) }); document.head.append(s); });
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const base = new URL("./vendor/pdfjs/", import.meta.url);
+    try { pdfjs = await import(new URL("pdf.min.mjs", base).href); } catch { throw new Error("Couldn't load the PDF reader. Check your connection, or use a CSV export."); }
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdf.worker.min.mjs", base).href;
   }
-  const doc = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+  const task = pdfjs.getDocument({ data: buffer, isEvalSupported: false });
+  try {
+    return await textLines(await task.promise, mine);
+  } finally {
+    task.destroy();
+  }
+}
+
+async function textLines(doc, mine) {
   const lines = [];
   for (let p = 1; p <= doc.numPages; p++) {
+    if (mine !== gen) return lines;
     status(`Reading page ${p} of ${doc.numPages}…`);
     const items = (await (await doc.getPage(p)).getTextContent()).items.filter((i) => i.str.trim());
     const rowsByY = new Map();
@@ -126,7 +145,8 @@ function drawTable() {
     sel.style.setProperty("--c", COLORS[r.category]);
     sel.addEventListener("change", () => {
       // Re-sort every transaction from this merchant, which is what people expect.
-      rows.forEach((x) => { if (x.merchant === r.merchant && x.category === r.category) x.category = sel.value; });
+      const from = r.category;
+      rows.forEach((x) => { if (x.merchant === r.merchant && x.category === from) x.category = sel.value; });
       render();
     });
     c.append(sel);
@@ -143,10 +163,10 @@ file.addEventListener("change", () => file.files[0] && readFile(file.files[0]));
 ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", (e) => { const f = e.dataTransfer?.files?.[0]; if (f) readFile(f); });
-$("#sample").addEventListener("click", () => { const r = parseCSV(sampleCSV()); load(r.rows, `Showing a made-up sample statement, ${r.rows.length} transactions.`); });
+$("#sample").addEventListener("click", () => { gen++; const r = parseCSV(sampleCSV()); load(r.rows, `Showing a made-up sample statement, ${r.rows.length} transactions.`); });
 $("#q").addEventListener("input", drawTable);
 $("#cat-filter").addEventListener("change", drawTable);
-$("#reset").addEventListener("click", () => { rows = []; file.value = ""; status(""); $("#dash").hidden = true; $("#intro").hidden = false; $("#top-actions").hidden = true; window.scrollTo(0, 0); });
+$("#reset").addEventListener("click", () => { gen++; rows = []; file.value = ""; status(""); $("#dash").hidden = true; $("#intro").hidden = false; $("#top-actions").hidden = true; window.scrollTo(0, 0); });
 $("#export").addEventListener("click", () => {
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([toCSV(rows)], { type: "text/csv" })), download: "kosh-transactions.csv" });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);

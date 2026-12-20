@@ -1,6 +1,6 @@
 // Kora Coffee House demo. Content lives in data/*.json so the owner edits text, not code.
 const $ = (sel) => document.querySelector(sel);
-import { DAYS, mumbaiNow, openState, pretty, toMinutes } from "./hours.js";
+import { addDays, mumbaiNow, openState, pretty, slotsFor } from "./hours.js";
 
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
@@ -59,53 +59,78 @@ function renderSite(site) {
   $("#tagline").textContent = site.tagline;
   $("#address").textContent = site.address;
   $("#year").textContent = new Date().getFullYear();
-  const now = mumbaiNow();
-  const st = openState(site.hours, now);
-  const el = $("#open-status"); el.textContent = st.text; el.classList.add(st.open ? "open" : "closed");
 
   $("#hours").replaceChildren(...site.hours.map((h) => {
-    const tr = document.createElement("tr"); if (h.day === now.day) tr.className = "today";
+    const tr = document.createElement("tr"); tr.dataset.day = h.day;
     tr.innerHTML = `<td></td><td></td>`;
     tr.children[0].textContent = h.day; tr.children[1].textContent = `${pretty(h.open)} – ${pretty(h.close)}`;
     return tr;
   }));
 
-  const upcoming = site.events.filter((e) => new Date(e.date) >= new Date(new Date().toDateString())).slice(0, 3);
+  // Event dates are calendar dates in Mumbai, so compare and print them as dates, not instants.
+  const today = mumbaiNow().date;
+  const upcoming = site.events.filter((e) => e.date >= today).slice(0, 3);
   const shown = upcoming.length ? upcoming : site.events.slice(-3);
   $("#event-list").replaceChildren(...shown.map((e) => {
     const li = document.createElement("li");
-    const t = document.createElement("time"); t.dateTime = e.date; t.textContent = new Date(e.date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+    const t = document.createElement("time"); t.dateTime = e.date;
+    t.textContent = new Date(`${e.date}T00:00:00Z`).toLocaleDateString("en-IN", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
     const h = document.createElement("h3"); h.textContent = e.title;
     const p = document.createElement("p"); p.textContent = e.body;
     li.append(t, h, p); return li;
   }));
-  setupBooking(site);
+
+  const booking = setupBooking(site);
+  // Keep "Open now", today's row and the booking dates right if the page stays open.
+  const tick = () => { refreshStatus(site); booking.refresh(); };
+  tick();
+  setInterval(tick, 60_000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+}
+
+function refreshStatus(site) {
+  const now = mumbaiNow();
+  const st = openState(site.hours, now);
+  const el = $("#open-status"); el.textContent = st.text;
+  el.classList.toggle("open", st.open); el.classList.toggle("closed", !st.open);
+  document.querySelectorAll("#hours tr").forEach((tr) => tr.classList.toggle("today", tr.dataset.day === now.day));
 }
 
 function setupBooking(site) {
   const form = $("#book-form"), msg = $("#form-msg"), date = form.elements.date, time = form.elements.time;
-  const today = new Date(); const iso = (d) => d.toISOString().slice(0, 10);
-  date.min = iso(today); const max = new Date(today); max.setDate(max.getDate() + 30); date.max = iso(max); date.value = iso(today);
+  let today = "";
 
   function fillTimes() {
-    const day = DAYS[new Date(date.value + "T12:00").getDay()];
-    const h = site.hours.find((x) => x.day === day); if (!h) return;
-    const slots = [];
-    for (let m = toMinutes(h.open); m <= toMinutes(h.close) - 60; m += 30) slots.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
-    time.replaceChildren(...slots.map((s) => new Option(pretty(s), s)));
+    const keep = time.value;
+    const slots = slotsFor(site.hours, date.value);
+    time.replaceChildren(...(slots.length ? slots.map((s) => new Option(pretty(s), s)) : [new Option("No times left that day", "")]));
+    if (slots.includes(keep)) time.value = keep;
   }
-  date.addEventListener("change", fillTimes); fillTimes();
+  function refresh() {
+    const now = mumbaiNow().date;
+    if (now === today) { fillTimes(); return; }
+    const first = !today; today = now;
+    date.min = today; date.max = addDays(today, 30);
+    // Default to today, or tomorrow once today's last slot has gone.
+    if (first || !date.value || date.value < today) date.value = slotsFor(site.hours, today).length ? today : addDays(today, 1);
+    fillTimes();
+  }
+  date.addEventListener("change", fillTimes);
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    fillTimes(); // a slot may have passed while the form was open
     let firstBad = null;
     [...form.elements].forEach((el) => { if (!el.willValidate) return; const bad = !el.checkValidity(); el.setAttribute("aria-invalid", String(bad)); if (bad && !firstBad) firstBad = el; });
     if (firstBad) { msg.className = "form-msg err"; msg.textContent = "Please check the highlighted fields."; firstBad.focus(); return; }
     const f = new FormData(form);
     msg.className = "form-msg ok";
-    msg.textContent = `Thanks, ${f.get("name")}. In the real site this would send a WhatsApp confirmation for ${f.get("guests")} on ${new Date(f.get("date") + "T12:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })} at ${pretty(f.get("time"))}. This demo sends nothing.`;
-    form.reset(); date.value = iso(today); fillTimes();
+    msg.textContent = `Thanks, ${f.get("name")}. In the real site this would send a WhatsApp confirmation for ${f.get("guests")} on ${new Date(`${f.get("date")}T00:00:00Z`).toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "short" })} at ${pretty(f.get("time"))}. This demo sends nothing.`;
+    form.reset(); today = ""; refresh();
   });
+  // The fields start disabled in the HTML, so the form can't send anything until this handler is in place.
+  $("#book-fields").disabled = false;
+  return { refresh };
 }
 
 const load = (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(p); return r.json(); });
