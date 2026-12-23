@@ -6,7 +6,10 @@ A fast, modern portfolio built with Next.js 16, React 19, Tailwind CSS v4, and F
 - Repo: https://github.com/Aditya190803/Aditya190803.github.io
 
 ## Features
-- Hero, About, Projects, Experience, Education, and Contact sections
+- Hero, Work, What I can build, Projects, Services, About, Research, Writing, FAQ and Contact sections
+- Examples at `/examples`: working demos of what I build, each with a write-up and a live, scaled-down preview (data in `src/lib/examples.ts`)
+- The demos themselves are served from `public/demos/` and labelled as examples, not client work
+- Blog at `/blog` with an RSS feed at `/blog/rss.xml`
 - Animated UI with Framer Motion and a bold, “brutalist” visual style
 - Single-source data model in src/lib/data.ts
 - Clickable research authors with LinkedIn links
@@ -17,3 +20,25 @@ A fast, modern portfolio built with Next.js 16, React 19, Tailwind CSS v4, and F
 - Tailwind CSS v4 + PostCSS
 - Framer Motion, Lucide React
 - Bun (preferred) or Node/npm
+
+## Writing a blog post
+1. Add a Markdown file to `content/blog/`, for example `content/blog/my-post.md`. The file name becomes the URL, so use only lowercase letters and numbers, with single hyphens between words (not at the start or end); the build stops with a message if a name breaks this. The extension must be lowercase `.md`; files with any other extension are ignored.
+2. Start it with front matter:
+   ```
+   ---
+   title: My post
+   date: 2026-12-20
+   summary: One or two sentences for the list, RSS and search results.
+   tags: Freelancing, Process
+   draft: false
+   ---
+   ```
+3. Write the post in Markdown below it. Posts with `draft: true` show only in `bun dev`.
+
+The home page shows the three newest posts, and the sitemap and RSS feed pick new posts up on the next build.
+
+## Example projects
+This repository holds the deployed copies in `public/demos/<name>/`, which go live with this
+site. The sources, with their tests and READMEs, live in separate repositories
+(`demo-kosh`, `demo-duesy-landing`, `demo-cafe-website`) that aren't published yet. They are examples, not client work, and
+every page says so.

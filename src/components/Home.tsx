@@ -14,6 +14,8 @@ import {
   services,
   steps,
 } from "@/lib/data";
+import { examples } from "@/lib/examples";
+import { ExampleCard } from "./ExampleCard";
 import { ArrowIcon, DownIcon, GitHubIcon, LockIcon, OutIcon, PlusIcon } from "./icons";
 import { Field } from "./ScrollFx";
 import { Rule, Section, delay } from "./Site";
@@ -132,6 +134,27 @@ export function Work() {
   );
 }
 
+export function Examples() {
+  return (
+    <Section
+      id="examples"
+      title="What I can build"
+      sub="Working examples you can open and use: a finance tool, a product launch page and a small-business website."
+    >
+      <div className="cs-grid">
+        {examples.map((e, i) => (
+          <ExampleCard e={e} i={i} key={e.slug} />
+        ))}
+      </div>
+      <div className="links sec-foot">
+        <Link href="/examples">
+          How each one works <ArrowIcon />
+        </Link>
+      </div>
+    </Section>
+  );
+}
+
 export function Projects() {
   return (
     <Section id="projects" title="Projects" sub="Open-source tools and experiments I build alongside client work.">
@@ -193,6 +216,14 @@ export function Services() {
               </div>
               <p className="ex mono">
                 Example <Link href={s.example.href}>{s.example.label}</Link>
+                {examples
+                  .filter((e) => e.service === s.title)
+                  .map((e) => (
+                    <span key={e.slug}>
+                      {" · Demo "}
+                      <Link href={`/examples/${e.slug}`}>{e.kind}</Link>
+                    </span>
+                  ))}
               </p>
             </li>
           ))}

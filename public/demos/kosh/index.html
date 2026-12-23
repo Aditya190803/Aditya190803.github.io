@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kosh · See where your money went (demo)</title>
+  <meta name="description" content="Kosh turns a bank statement into a spending dashboard, privately in the browser. An example project by Aditya Mer." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#2b2bd9" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="demo-bar" role="note">Example project by <a href="https://www.adityamer.dev/examples/kosh">Aditya Mer</a>. Your file is read in this browser tab and never uploaded anywhere.</div>
+  <header class="top">
+    <a class="logo" href="./"><img src="assets/favicon.svg" alt="" width="30" height="30" />Kosh</a>
+    <span class="private"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Stays on your device</span>
+    <div class="top-actions" id="top-actions" hidden>
+      <button class="btn btn-line" id="export" type="button">Export CSV</button>
+      <button class="btn btn-line" id="reset" type="button">New statement</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" id="intro">
+      <div class="intro-copy">
+        <p class="eyebrow">Bank statement analyser</p>
+        <h1>Where did the money go?</h1>
+        <p class="lead">Add a bank statement and Kosh sorts every transaction, finds the subscriptions you forgot about and lays out your month in one screen.</p>
+        <ol class="how">
+          <li><span><b>Download</b> a CSV or PDF statement from your bank.</span></li>
+          <li><span><b>Add it here.</b> It's read in this tab, never uploaded.</span></li>
+          <li><span><b>Fix any category</b> and every total updates.</span></li>
+        </ol>
+      </div>
+      <div class="drop" id="drop">
+        <svg class="drop-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h14l10 10v26H14z"/><path d="M28 6v10h10"/><path d="M20 27h12M20 33h12M20 21h4"/></svg>
+        <b class="fine">Drop a statement here</b><b class="coarse">Add a bank statement</b>
+        <span class="muted">CSV or PDF, as downloaded from your bank</span>
+        <input type="file" id="file" accept=".csv,.pdf,text/csv,application/pdf" hidden />
+        <div class="drop-actions">
+          <button class="btn" id="choose" type="button">Choose a file</button>
+          <button class="btn btn-line" id="sample" type="button">Try a sample statement</button>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="dash" id="dash" hidden aria-label="Your spending">
+      <div class="dash-head">
+        <p class="eyebrow" id="period"></p>
+        <h2 id="headline"></h2>
+        <p class="note" id="read-note"></p>
+      </div>
+
+      <div class="hero-stats">
+        <article class="panel spent">
+          <span class="label">Spent</span>
+          <b class="big" id="spent"></b>
+          <span class="muted" id="spent-sub"></span>
+        </article>
+        <article class="panel kept">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="50"/><circle class="ring-fg" id="kept-ring" cx="60" cy="60" r="50"/></svg>
+          <div><span class="label">Kept</span><b class="big" id="kept"></b><span class="muted">of income, after spending</span></div>
+        </article>
+        <dl class="kpis" id="kpis"></dl>
+      </div>
+
+      <div class="grid">
+        <article class="panel wide">
+          <div class="panel-head"><h3>Month by month</h3><div class="legend"><span class="k in"></span>In <span class="k out"></span>Out</div></div>
+          <div class="chart" id="chart"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>Where it went</h3></div>
+          <div class="donut-wrap"><svg class="donut" id="donut" viewBox="0 0 120 120" role="img"></svg><div class="donut-mid"><b id="donut-total"></b><span>spent</span></div></div>
+          <ul class="cats" id="cats"></ul>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>Recurring payments</h3></div>
+          <p class="muted small" id="rec-sum"></p>
+          <ul class="list" id="recurring"></ul>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>Top merchants</h3></div>
+          <ul class="list" id="merchants"></ul>
+        </article>
+      </div>
+
+      <article class="panel tx">
+        <div class="panel-head tx-head">
+          <h3>Transactions</h3>
+          <div class="tx-tools">
+            <label class="sr" for="q">Search transactions</label>
+            <input id="q" type="search" placeholder="Search merchant or description" />
+            <label class="sr" for="cat-filter">Category</label>
+            <select id="cat-filter"><option value="">All categories</option></select>
+          </div>
+        </div>
+        <ol class="days" id="rows"></ol>
+        <p class="muted small" id="tx-count"></p>
+      </article>
+    </section>
+  </main>
+  <footer class="foot"><span>Kosh is an example project. Not financial advice.</span><span>Designed and built by <a href="https://www.adityamer.dev">Aditya Mer</a>.</span></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Built copies of the demo client projects; they have their own repos and tests.
+    "public/demos/**",
   ]),
 ]);
 
