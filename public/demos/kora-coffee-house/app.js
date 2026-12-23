@@ -70,8 +70,11 @@ function renderSite(site) {
   // Event dates are calendar dates in Mumbai, so compare and print them as dates, not instants.
   const today = mumbaiNow().date;
   const upcoming = site.events.filter((e) => e.date >= today).slice(0, 3);
-  const shown = upcoming.length ? upcoming : site.events.slice(-3);
-  $("#event-list").replaceChildren(...shown.map((e) => {
+  if (!upcoming.length) {
+    const li = document.createElement("li"); li.className = "empty";
+    li.textContent = "Nothing on the calendar right now. New events go up here first.";
+    $("#event-list").replaceChildren(li);
+  } else $("#event-list").replaceChildren(...upcoming.map((e) => {
     const li = document.createElement("li");
     const t = document.createElement("time"); t.dateTime = e.date;
     t.textContent = new Date(`${e.date}T00:00:00Z`).toLocaleDateString("en-IN", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });

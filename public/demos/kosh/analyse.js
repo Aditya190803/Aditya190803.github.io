@@ -58,6 +58,18 @@ export function parseDate(s) {
 }
 const money = (s) => { const v = parseFloat(String(s ?? "").replace(/[₹,\s]|Rs\.?|INR|Cr|Dr/gi, "")); return Number.isFinite(v) ? Math.abs(v) : 0; };
 
+/** Splits CSV text into records, keeping line breaks that sit inside quoted fields. */
+export function splitRecords(text) {
+  const out = []; let cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') q = !q;
+    if (!q && (c === "\n" || c === "\r")) { if (c === "\r" && text[i + 1] === "\n") i++; out.push(cur); cur = ""; continue; }
+    cur += c;
+  }
+  out.push(cur); return out;
+}
+
 /** Splits one CSV line, honouring quotes. */
 export function splitCSV(line) {
   const out = []; let cur = "", q = false;
@@ -74,7 +86,7 @@ export function splitCSV(line) {
  * so the bank's preamble lines are skipped. Handles separate debit/credit columns or one signed amount.
  */
 export function parseCSV(text) {
-  const lines = text.split(/\r?\n/).filter((l) => l.trim());
+  const lines = splitRecords(text).filter((l) => l.trim());
   const find = (cells, res) => cells.findIndex((c) => res.some((r) => r.test(c)));
   let h = -1, cols;
   for (let i = 0; i < Math.min(lines.length, 40); i++) {
@@ -94,7 +106,12 @@ export function parseCSV(text) {
     if (!date) { skipped++; continue; }
     let debit = 0, credit = 0;
     if (cols.debit !== -1 && cols.credit !== -1) { debit = money(c[cols.debit]); credit = money(c[cols.credit]); }
-    else { const raw = String(c[cols.amount]); const v = money(raw); if (/^-|dr/i.test(raw.trim())) debit = v; else credit = v; }
+    else {
+      const raw = String(c[cols.amount]); const v = money(raw);
+      // "₹ -500.00" is a debit: read the sign after any currency mark.
+      const bare = raw.trim().replace(/^(?:₹|rs\.?|inr|\$)\s*/i, "");
+      if (/^-|^\(\s*[\d,.]+\s*\)$|dr\.?\s*$/i.test(bare)) debit = v; else credit = v;
+    }
     if (!debit && !credit) { skipped++; continue; }
     rows.push(enrich({ date, narration: c[cols.narr] ?? "", debit, credit }));
   }
@@ -112,6 +129,10 @@ export function parsePdfLines(lines) {
   // The running balance only tells money in from money out when read oldest first, so flip newest-first statements.
   const dates = lines.map((l) => dateRe.exec(l.replace(/\s+/g, " ").trim())).filter(Boolean).map((m) => parseDate(m[1])).filter(Boolean);
   if (dates.length > 1 && dates[0] > dates.at(-1)) lines = [...lines].reverse();
+  // With every row on one day and no opening balance, the order is unknown, so the balance can't say which way money moved.
+  const firstTx = lines.findIndex((l) => dateRe.test(l.replace(/\s+/g, " ").trim()));
+  const opening = lines.slice(0, Math.max(0, firstTx)).some((l) => /opening balance/i.test(l));
+  const orderKnown = opening || (dates.length > 1 && dates[0] !== dates.at(-1));
   for (const raw of lines) {
     const line = raw.replace(/\s+/g, " ").trim();
     const dm = dateRe.exec(line);
@@ -127,7 +148,7 @@ export function parsePdfLines(lines) {
     const twoCols = !between.trim() && (money(amounts.at(-2)[1]) === 0 || money(amounts.at(-3)[1]) === 0);
     const cands = (twoCols ? [amounts.at(-3), amounts.at(-2)] : [amounts.at(-2)]).filter((a) => money(a[1]) > 0);
     if (!cands.length) { skipped++; continue; }
-    const fits = prevBal !== null ? cands.filter((a) => Math.abs(Math.abs(prevBal - bal) - money(a[1])) < 0.01) : [];
+    const fits = orderKnown && prevBal !== null ? cands.filter((a) => Math.abs(Math.abs(prevBal - bal) - money(a[1])) < 0.01) : [];
     const pick = fits.at(-1) ?? cands.at(-1);
     const amt = money(pick[1]);
     let narration = line.slice(dm[0].length, amounts.at(twoCols ? -3 : -2).index).replace(/\s+\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\s*/, " ").trim();
@@ -180,12 +201,15 @@ export function recurring(rows) {
     if (months.size < 3) continue;
     const amounts = list.map((r) => r.debit).sort((a, b) => a - b);
     const median = amounts[Math.floor(amounts.length / 2)];
-    const steady = list.filter((r) => Math.abs(r.debit - median) <= median * 0.1).length / list.length;
-    if (steady < 0.75) continue;
-    const day = Math.round(list.reduce((s, r) => s + Number(r.date.slice(8)), 0) / list.length);
+    const near = list.filter((r) => Math.abs(r.debit - median) <= median * 0.1);
+    if (near.length / list.length < 0.75) continue;
+    const nearMonths = new Set(near.map((r) => r.date.slice(0, 7)));
+    if (nearMonths.size < 3) continue;
+    const day = Math.round(near.reduce((s, r) => s + Number(r.date.slice(8)), 0) / near.length);
     // A merchant paid twice a month costs twice the median, so scale by payments per month.
-    const monthly = Math.round(median * (list.length / months.size));
-    out.push({ name, amount: monthly, months: months.size, day, category: list[0].category, yearly: monthly * 12 });
+    // A one-off bigger payment to the same merchant isn't part of the subscription, so leave it out.
+    const monthly = Math.round(median * (near.length / nearMonths.size));
+    out.push({ name, amount: monthly, months: nearMonths.size, day, category: list[0].category, yearly: monthly * 12 });
   }
   return out.sort((a, b) => b.amount - a.amount);
 }

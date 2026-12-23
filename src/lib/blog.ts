@@ -56,6 +56,8 @@ export function validDate(d: string) {
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const md = new Marked({ gfm: true });
+// Heading ids already used in the post being rendered, so a second "Setup" becomes "setup-2".
+let usedIds = new Map<string, number>();
 // Links to other sites open in a new tab; headings get ids so they can be linked to.
 md.use({
   renderer: {
@@ -66,11 +68,20 @@ md.use({
     },
     heading({ tokens, depth }) {
       const text = this.parser.parseInline(tokens);
-      const id = text.toLowerCase().replace(/<[^>]+>/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const base = text.toLowerCase().replace(/<[^>]+>/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "section";
+      const n = (usedIds.get(base) ?? 0) + 1;
+      usedIds.set(base, n);
+      const id = n === 1 ? base : `${base}-${n}`;
       return `<h${depth} id="${id}">${text}</h${depth}>`;
     },
   },
 });
+
+/** Renders one post's Markdown, starting its heading ids afresh. */
+export function renderMarkdown(body: string) {
+  usedIds = new Map();
+  return md.parse(body) as string;
+}
 
 function load(file: string): Post {
   const slug = file.replace(/\.md$/, "");
@@ -85,7 +96,7 @@ function load(file: string): Post {
     tags: (data.tags ?? "").split(",").map((t) => t.trim()).filter(Boolean),
     draft: data.draft === "true",
     minutes: readingMinutes(body),
-    html: md.parse(body) as string,
+    html: renderMarkdown(body),
   };
 }
 

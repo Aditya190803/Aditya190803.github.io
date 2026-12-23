@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPosts, parseFrontMatter, readingMinutes, SLUG, validDate } from "./blog";
+import { getPosts, renderMarkdown, parseFrontMatter, readingMinutes, SLUG, validDate } from "./blog";
 
 describe("blog", () => {
   it("parses front matter and keeps the body", () => {
@@ -43,5 +43,10 @@ describe("blog", () => {
       expect(p.html).toContain("<p>");
     }
     expect([...posts].sort((a, b) => b.date.localeCompare(a.date))).toEqual(posts);
+  });
+  it("gives repeated headings their own ids, starting afresh for each post", () => {
+    const html = renderMarkdown("## Setup\n\n## Setup\n\n## Setup");
+    expect(html.match(/id="[^"]+"/g)).toEqual(['id="setup"', 'id="setup-2"', 'id="setup-3"']);
+    expect(renderMarkdown("## Setup")).toContain('id="setup"');
   });
 });

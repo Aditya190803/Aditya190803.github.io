@@ -74,6 +74,7 @@ function status(text, bad = false) { const s = $("#status"); s.textContent = tex
 
 function load(list, note) {
   rows = list; readNote = note;
+  $("#q").value = "";
   $("#intro").hidden = true; $("#dash").hidden = false; $("#top-actions").hidden = false;
   const cf = $("#cat-filter"); cf.length = 1;
   CATEGORIES.forEach((c) => cf.append(new Option(c, c)));
