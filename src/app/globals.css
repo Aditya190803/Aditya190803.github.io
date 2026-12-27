@@ -2874,15 +2874,8 @@ a:hover .i-down {
 .cs-hook{color:var(--ink-2);font-size:16px;max-width:44ch}
 .cs-card .links{margin-top:8px}
 .cs-link{display:block;border-radius:6px}
-.cs-cover{position:relative;aspect-ratio:16/11;border-radius:6px;overflow:hidden;background:var(--cs-bg);color:var(--cs-ink);display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:22px 22px 30px;border:1px solid var(--line-2);transition:transform .5s var(--ease)}
-.cs-cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--cs-accent)}
-.cs-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px}
-.cs-top > span:last-child{opacity:.7}
-.cs-brand{display:flex;align-items:center;gap:10px;font-size:13px}
-.cs-brand img{border-radius:7px}
-.cs-cover b{font-weight:400;font-size:clamp(26px,2.6vw,38px);line-height:1.02;letter-spacing:-.03em;max-width:14ch}
-.cs-cover.lg{aspect-ratio:16/9}
-.cs-cover.lg b{font-size:clamp(30px,6vw,48px)}
+.cs-cover{aspect-ratio:16/11;border-radius:6px;overflow:hidden;background:var(--cs-bg);border:1px solid var(--line-2);transition:transform .5s var(--ease)}
+.cs-cover img{display:block;width:100%;height:100%;object-fit:cover}
 .cs-link:hover .cs-cover{transform:translateY(-3px)}
 .cs-note{color:var(--ink-3);border:1px dashed var(--line-2);border-radius:6px;padding:12px 16px;margin-bottom:40px;max-width:80ch;font-size:12px}
 .cs-flag{color:var(--accent-ink);margin-bottom:16px}

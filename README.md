@@ -38,7 +38,7 @@ A fast, modern portfolio built with Next.js 16, React 19, Tailwind CSS v4, and F
 The home page shows the three newest posts, and the sitemap and RSS feed pick new posts up on the next build.
 
 ## Example projects
-This repository holds the deployed copies in `public/demos/<name>/`, which go live with this
-site. The sources, with their tests and READMEs, live in separate repositories
-(`demo-kosh`, `demo-duesy-landing`, `demo-cafe-website`) that aren't published yet. They are examples, not client work, and
-every page says so.
+The current versions are in `public/demos/<name>/` and go live with this site. Tests for their
+rules are in `src/lib/kosh.test.ts`, `duesy.test.ts` and `kora.test.ts`. The first versions live in
+separate repositories (`demo-kosh`, `demo-duesy-landing`, `demo-cafe-website`) that aren't
+published yet. They are examples, not client work, and every page says so.

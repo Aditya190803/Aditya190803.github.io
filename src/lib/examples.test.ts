@@ -8,6 +8,7 @@ describe("examples", () => {
   it("each points at a demo that exists in /public", () => {
     for (const e of examples) {
       expect(fs.existsSync(path.join(process.cwd(), "public", e.demo))).toBe(true);
+      expect(fs.existsSync(path.join(process.cwd(), "public", e.cover))).toBe(true);
       for (const p of e.demoPages ?? []) expect(fs.existsSync(path.join(process.cwd(), "public", p.href))).toBe(true);
     }
   });

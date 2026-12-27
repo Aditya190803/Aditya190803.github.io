@@ -59,3 +59,19 @@ export function openState(hours, now = mumbaiNow()) {
   const next = hours.find((h) => h.day === nextDay);
   return { open: false, text: next ? `Closed · opens ${pretty(next.open)} tomorrow` : "Closed" };
 }
+
+/** What the signboard says, and whether the shutter is up ("open"), half down ("last" hour) or shut ("closed"). */
+export function shopSign(hours, now = mumbaiNow()) {
+  const today = hours.find((h) => h.day === now.day);
+  if (today && now.minutes < toMinutes(today.open)) return { state: "closed", text: `Opens at ${pretty(today.open)} today` };
+  if (today && now.minutes < toMinutes(today.close)) {
+    const last = toMinutes(today.close) - now.minutes <= 60;
+    return { state: last ? "last" : "open", text: `${last ? "Closing at" : "Open until"} ${pretty(today.close)} today` };
+  }
+  // Shut for the day: look ahead for the next day with hours.
+  for (let i = 1; i <= 7; i++) {
+    const day = DAYS[(DAYS.indexOf(now.day) + i) % 7], next = hours.find((h) => h.day === day);
+    if (next) return { state: "closed", text: `Opens at ${pretty(next.open)} ${i === 1 ? "tomorrow" : `on ${day}`}` };
+  }
+  return { state: "closed", text: "Closed for now" };
+}

@@ -4,7 +4,7 @@ export const inr = (n) => new Intl.NumberFormat("en-IN", { style: "currency", cu
 
 export const PLANS = [
   { id: "starter", name: "Starter", month: 499, blurb: "For freelancers getting started.", features: ["Up to 30 invoices a month", "Email reminders", "UPI pay links", "1 user"] },
-  { id: "growth", name: "Growth", month: 1499, blurb: "For studios and small teams.", features: ["Up to 300 invoices a month", "WhatsApp and email reminders", "Hindi and English templates", "Client payment scores", "3 users"], popular: true },
+  { id: "growth", name: "Growth", month: 1499, blurb: "For studios and small teams.", features: ["Up to 300 invoices a month", "WhatsApp and email reminders", "Hindi and English templates", "Client payment scores", "3 users"] },
   { id: "scale", name: "Scale", month: 3999, blurb: "For wholesalers with many accounts.", features: ["Unlimited invoices", "Everything in Growth", "Ageing and GST reports", "Priority support", "10 users"] },
 ];
 
@@ -21,27 +21,31 @@ export function lateMoney(invoices, average, latePct) {
 }
 
 export const TONES = {
-  friendly: "Hi Riya! Just a friendly nudge that invoice #1042 for ₹38,000 is due tomorrow. You can pay in a tap here: duesy.in/p/1042. Thanks so much!",
-  firm: "Hi Riya, invoice #1042 for ₹38,000 is now 7 days overdue. Please pay today using this link: duesy.in/p/1042.",
-  formal: "Dear Ms. Shah, this is a reminder that invoice #1042 for ₹38,000 was due on 12 March. Kindly arrange payment at duesy.in/p/1042. Regards, Studio Kite.",
+  friendly: "Hi Riya! Just a nudge that invoice 1042 for ₹38,000 is due tomorrow. You can pay in a tap at duesy.in/p/1042. Thank you!",
+  firm: "Hi Riya, invoice 1042 for ₹38,000 is now 7 days overdue. Please pay it today at duesy.in/p/1042.",
+  formal: "Dear Riya Mehra, invoice 1042 for ₹38,000 was due on 10 December. Kindly arrange payment at duesy.in/p/1042. Regards, Studio Kite.",
 };
 
-/** Sample invoices for the animated app preview. All names are made up. */
+/** Sample invoices for the list. All names are made up. */
 export const INVOICES = [
   { no: 1042, client: "Mehra Traders", amount: 38000, status: "due", days: 1 },
   { no: 1039, client: "Blue Fern Cafe", amount: 12500, status: "late", days: 9 },
   { no: 1036, client: "Okra Design", amount: 74000, status: "due", days: 3 },
-  { no: 1031, client: "Studio Kite", amount: 21000, status: "paid", days: 0 },
+  { no: 1031, client: "Harbour Prints", amount: 21000, status: "paid", days: 0 },
   { no: 1028, client: "Nila Exports", amount: 56400, status: "paid", days: 0 },
 ];
 
-/** One tick of the preview: pay an invoice that was reminded, otherwise remind the next unpaid one. */
+/** One step of the list: a client who was reminded pays, otherwise the most overdue invoice gets a reminder. */
 export function advance(list) {
-  const order = ["late", "due", "reminded", "paid"];
-  const reminded = list.findIndex((x) => x.status === "reminded");
-  const i = reminded !== -1 ? reminded : list.findIndex((x) => x.status !== "paid");
+  const i = ["reminded", "late", "due"].reduce((found, status) => (found !== -1 ? found : list.findIndex((x) => x.status === status)), -1);
   if (i === -1) return { list: INVOICES.map((x) => ({ ...x })), changed: null };
-  const next = list[i].status === "reminded" ? "paid" : "reminded";
-  const out = list.map((x, j) => (j === i ? { ...x, status: next } : x));
-  return { list: out.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status)), changed: { ...list[i], status: next } };
+  const next = { ...list[i], status: list[i].status === "reminded" ? "paid" : "reminded" };
+  return { list: list.map((x, j) => (j === i ? next : x)), changed: next };
+}
+
+/** What the list says about an invoice. */
+export function statusOf(x) {
+  if (x.status === "late") return `${x.days} days late`;
+  if (x.status === "due") return x.days === 1 ? "Due tomorrow" : `Due in ${x.days} days`;
+  return x.status === "reminded" ? "Reminder sent" : "Paid";
 }

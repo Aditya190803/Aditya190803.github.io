@@ -1,56 +1,60 @@
-import { startTrail } from "./trail.js";
-import { INVOICES, PLANS, TONES, advance, inr, lateMoney, planPrice } from "./logic.js";
+import { INVOICES, PLANS, TONES, advance, inr, lateMoney, planPrice, statusOf } from "./logic.js";
 
 const $ = (s) => document.querySelector(s);
-const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const LABEL = { due: "Due soon", late: "Overdue", reminded: "Reminder sent", paid: "Paid" };
-
-/* Animated app preview */
-let list = INVOICES.map((x) => ({ ...x }));
-function drawInvoices(highlight) {
-  $("#inv").innerHTML = "";
-  for (const x of list) {
-    const li = document.createElement("li");
-    li.className = `row ${x.status}${highlight === x.no ? " flash" : ""}`;
-    li.innerHTML = `<span class="no"></span><span class="cl"></span><span class="amt"></span><span class="st"></span>`;
-    li.querySelector(".no").textContent = `#${x.no}`;
-    li.querySelector(".cl").textContent = x.client;
-    li.querySelector(".amt").textContent = inr(x.amount);
-    li.querySelector(".st").textContent = x.status === "late" ? `${x.days} days late` : LABEL[x.status];
-    $("#inv").append(li);
-  }
-  const out = list.filter((x) => x.status !== "paid").reduce((s, x) => s + x.amount, 0);
-  $("#kpi-out").textContent = inr(out + 290000);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+/** A row of buttons where one is pressed. */
+function picker(box, key, onPick) {
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest(`[data-${key}]`); if (!b) return;
+    box.querySelectorAll(`[data-${key}]`).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    onPick(b.dataset[key]);
+  });
 }
-function tick() {
+
+/* The desk: one invoice on the day it's sent, the day before it's due, and once it's paid */
+const DAYS = {
+  sent: { clock: "11:20", day: "26 Nov", say: "26 November: the invoice arrives on a clear desk." },
+  due: { clock: "10:00", day: "9 Dec", say: "9 December: the invoice is buried, and the reminder is on Riya’s phone." },
+  paid: { clock: "10:04", day: "9 Dec", say: "Riya paid ₹38,000, a day early." },
+};
+function show(state) {
+  $("#hero").dataset.state = state;
+  $("#clock").textContent = DAYS[state].clock;
+  $("#day").textContent = DAYS[state].day;
+  $("#say").textContent = DAYS[state].say;
+  document.querySelectorAll("[data-view]").forEach((v) => { v.hidden = v.dataset.view !== state; });
+  document.querySelectorAll("[data-go]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.go === state)));
+}
+picker($("#days"), "go", show);
+$("#pay").addEventListener("click", () => { show("paid"); $("[data-go=paid]").focus({ preventScroll: true }); });
+
+/* Your side: each press sends one reminder, then that client pays */
+let list = INVOICES.map((x) => ({ ...x }));
+function drawInvoices(changed) {
+  $("#inv").replaceChildren(...list.map((x) => {
+    const li = el("li", x.status + (changed === x.no ? " new" : ""));
+    li.append(el("span", "no", `#${x.no}`), el("b", "cl", x.client), el("span", "st", statusOf(x)), el("span", "amt", inr(x.amount)));
+    return li;
+  }));
+  const open = list.filter((x) => x.status !== "paid"), waiting = list.find((x) => x.status === "reminded");
+  $("#owed").textContent = inr(open.reduce((s, x) => s + x.amount, 0));
+  $("#owed-n").textContent = open.length === 1 ? "1 invoice" : `${open.length} invoices`;
+  $("#step").textContent = waiting ? `See ${waiting.client} pay` : open.length ? "Send the next reminder" : "Start again";
+}
+$("#step").addEventListener("click", () => {
   const r = advance(list);
   list = r.list;
   drawInvoices(r.changed?.no);
-  const toast = $("#toast");
-  if (r.changed?.status === "reminded") {
-    $("#toast-text").textContent = `Hi, a gentle reminder that invoice #${r.changed.no} for ${inr(r.changed.amount)} is due. Pay by UPI: duesy.in/p/${r.changed.no}`;
-    toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 2200);
-  }
-  if (r.changed?.status === "paid") {
-    const k = $("#kpi-in");
-    k.textContent = inr(Number(k.textContent.replace(/[^\d]/g, "")) + r.changed.amount);
-    k.classList.remove("bump"); void k.offsetWidth; k.classList.add("bump");
-  }
-}
-drawInvoices();
-if (!reduce) setInterval(tick, 2600);
-
-/* Tone switcher */
-const toneText = $("#tone-text");
-toneText.textContent = TONES.friendly;
-document.querySelector(".tone").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-tone]"); if (!b) return;
-  document.querySelectorAll("[data-tone]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-  toneText.textContent = TONES[b.dataset.tone];
+  $("#step-msg").textContent = !r.changed ? "" : r.changed.status === "paid" ? `${r.changed.client} paid ${inr(r.changed.amount)}.` : `Reminder sent to ${r.changed.client}.`;
 });
+drawInvoices();
 
-/* Calculator */
+/* Words */
+const say = (tone) => { $("#tone-text").textContent = TONES[tone]; };
+picker($("#tones"), "tone", say);
+say("friendly");
+
+/* What arrives late */
 const n = $("#c-n"), amt = $("#c-amt"), late = $("#c-late");
 function calc() {
   $("#c-n-out").textContent = n.value;
@@ -60,53 +64,49 @@ function calc() {
   $("#c-result").textContent = inr(r.late);
   $("#c-sooner").textContent = inr(r.sooner);
 }
-[n, amt, late].forEach((el) => el.addEventListener("input", calc));
+[n, amt, late].forEach((x) => x.addEventListener("input", calc));
 calc();
 
 /* Pricing */
-let bill = "month";
-function drawPlans() {
-  $("#plans").innerHTML = "";
-  for (const p of PLANS) {
-    const price = planPrice(p, bill);
-    const card = document.createElement("article");
-    card.className = `plan${p.popular ? " popular" : ""}`;
-    card.innerHTML = `${p.popular ? '<span class="tag">Most teams pick this</span>' : ""}<h3></h3><p class="muted blurb"></p><p class="price"><b></b><span></span></p><p class="per muted"></p><ul></ul><a class="btn ${p.popular ? "btn-lime" : "btn-ghost"}" href="#join">Join the waitlist</a>`;
-    card.querySelector("h3").textContent = p.name;
-    card.querySelector(".blurb").textContent = p.blurb;
-    card.querySelector(".price b").textContent = inr(price.amount);
-    card.querySelector(".price span").textContent = ` / ${price.per}`;
-    card.querySelector(".per").textContent = bill === "year" ? `${inr(price.perMonth)} a month, billed yearly` : "Billed monthly, cancel anytime";
-    for (const f of p.features) { const li = document.createElement("li"); li.textContent = f; card.querySelector("ul").append(li); }
-    $("#plans").append(card);
-  }
+function drawPlans(bill) {
+  $("#plans").replaceChildren(...PLANS.map((p) => {
+    const price = planPrice(p, bill), card = el("article", "plan"), money = el("p", "price"), ul = el("ul");
+    money.append(el("b", "", inr(price.amount)), el("span", "", ` a ${price.per}`));
+    p.features.forEach((f) => ul.append(el("li", "", f)));
+    card.append(el("h3", "", p.name), el("p", "muted", p.blurb), money, el("p", "muted", bill === "year" ? `Works out at ${inr(price.perMonth)} a month` : "Cancel any time"), ul);
+    return card;
+  }));
 }
-document.querySelector(".bill").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-bill]"); if (!b) return;
-  bill = b.dataset.bill;
-  document.querySelectorAll("[data-bill]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-  drawPlans();
-});
-drawPlans();
+picker($("#bill"), "bill", drawPlans);
+drawPlans("month");
 
 /* Waitlist forms: nothing is sent in the demo */
 document.querySelectorAll("[data-join]").forEach((form) => {
+  form.noValidate = true;
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const email = form.elements.email, msg = form.querySelector(".form-msg");
     const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
     email.setAttribute("aria-invalid", String(!ok));
-    if (!ok) { msg.className = "form-msg err"; msg.textContent = "Please enter a valid email address."; email.focus(); return; }
-    msg.className = "form-msg ok";
-    msg.textContent = "You're on the list. (Demo only: nothing was saved or sent.)";
-    form.reset();
+    msg.className = `form-msg ${ok ? "ok" : "err"}`;
+    msg.textContent = ok ? "You’re on the list. This is a demo, so nothing was saved or sent." : "That email looks incomplete. Try the form you@business.in.";
+    if (ok) form.reset(); else email.focus();
   });
   // The buttons start disabled in the HTML, so without this script the forms can't send anything.
   form.querySelector("[type=submit]").disabled = false;
 });
 
-/* Reveal on scroll */
-const io = "IntersectionObserver" in window && !reduce ? new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" }) : null;
-document.querySelectorAll("section > h2, .steps li, .feat, .plan-wrap, .calc-box, .faq-list").forEach((el) => { if (io) { el.classList.add("rv"); io.observe(el); } });
-$("#year").textContent = new Date().getFullYear();
-startTrail();
+$("#theme").addEventListener("click", () => {
+  const root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("duesy-theme", root.dataset.theme); } catch {}
+});
+
+// Fetch the other two pictures of the desk once the page has settled, so changing days doesn't flash.
+addEventListener("load", () => setTimeout(() => {
+  const css = getComputedStyle(document.documentElement);
+  for (const s of ["sent", "paid"]) {
+    const m = /assets\/desk\/[a-z-]+\.webp/.exec(css.getPropertyValue(`--desk-${s}`));
+    if (m) new Image().src = m[0];
+  }
+}, 1200));

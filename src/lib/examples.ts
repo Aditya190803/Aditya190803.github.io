@@ -14,6 +14,8 @@ export interface Example {
   summary: string;
   /** Live demo, served from /public/demos. */
   demo: string;
+  /** Picture for the card, 16:11. */
+  cover: string;
   /** Extra pages of the demo worth opening. */
   demoPages?: { label: string; href: string }[];
   /** Source repository, once it exists. */
@@ -44,6 +46,7 @@ export const examples: Example[] = [
     hook: "Add a bank statement and see where the month's money went, without uploading it anywhere.",
     summary: "Reads CSV and PDF statements from Indian banks in the browser, sorts every payment and draws the month to scale.",
     demo: "/demos/kosh/index.html",
+    cover: "/demos/kosh/assets/cover.webp",
     year: "2026",
     colors: { bg: "#1b1f24", ink: "#ffffff", accent: "#ffc629" },
     forWho:
@@ -93,11 +96,12 @@ export const examples: Example[] = [
     name: "Duesy",
     category: "Websites",
     service: "Websites for organisations and firms",
-    hook: "A launch page that shows the product working in the first screen and turns visitors into a waitlist.",
-    summary: "An animated app preview, a tone switcher, a calculator and rupee pricing with a yearly toggle, in plain HTML, CSS and JavaScript.",
+    hook: "A launch page whose first screen is the client's desk, with your invoice under a pile of papers and the reminder on their phone.",
+    summary: "One invoice followed from sent to paid, a tone switcher, a calculator and rupee pricing, in plain HTML, CSS and JavaScript.",
     demo: "/demos/duesy/index.html",
+    cover: "/demos/duesy/assets/cover.webp",
     year: "2026",
-    colors: { bg: "#0f3d2e", ink: "#f4f9f1", accent: "#c6f432" },
+    colors: { bg: "#c8d1c3", ink: "#10231a", accent: "#0a6b41" },
     forWho:
       "Startups and product teams getting ready to launch. The demo is a page for Duesy, a made-up app that chases unpaid invoices over WhatsApp and email.",
     problem: [
@@ -107,36 +111,37 @@ export const examples: Example[] = [
     ],
     approach: [
       {
-        title: "Show it working, not a picture of it",
-        body: "The hero is a small working mock of the app: invoices get reminded and paid on a loop, a WhatsApp reminder pops up, and the collected total ticks up. It pauses for visitors who prefer reduced motion.",
+        title: "Show the moment it matters",
+        body: "The first screen is the client's desk, the day before the invoice is due. Your invoice is there, under a glass of tea and a delivery note, and Duesy's reminder is on the phone. Press Pay, or step through the three days.",
       },
       {
-        title: "Let visitors play",
-        body: "A tone switcher rewrites a sample reminder as friendly, firm or formal, and a calculator shows how much money waits on follow-ups, clearly labelled as an illustration.",
+        title: "A picture and a working screen in one",
+        body: "The desk is a 3D scene made for this page, by day for the light theme and by lamplight for the dark one. The phone's screen isn't part of the picture. It's real text and a real button, laid exactly over it.",
       },
       {
-        title: "Pricing people can read",
-        body: "Three plans in rupees, a monthly or yearly toggle that shows the real yearly price, and one plan marked as the usual pick.",
+        title: "Let visitors try it",
+        body: "Send a reminder and watch the total owed go down. Read the same reminder as friendly, firm or formal. Work out how much money arrives late, clearly labelled as arithmetic.",
       },
       {
         title: "One action everywhere",
-        body: "Every button leads to the same waitlist form, which checks the email inline. Light and dark themes follow the visitor's setting.",
+        body: "The page asks for one thing, an email for the waitlist, at the top and at the end. The form checks the address and says how to fix it.",
       },
     ],
     built: [
-      "Animated product preview with live totals and a reminder pop-up",
+      "Three days of one invoice: sent, reminded and paid",
+      "Invoice list that sends a reminder and shows the client paying",
       "Tone switcher with three sample reminders",
       "Late-payments calculator with three sliders",
-      "Pricing in rupees with a monthly or yearly toggle",
-      "FAQ, two waitlist forms, light and dark themes, scroll reveals",
+      "Pricing in rupees with a monthly or yearly switch",
+      "FAQ, two waitlist forms, and light and dark themes with a switch",
     ],
     shows: [
-      { value: "10 KB", label: "HTML, CSS and JS, compressed" },
-      { value: "4", label: "tests on pricing, calculator and preview logic" },
+      { value: "11 KB", label: "HTML, CSS and JS, compressed, before pictures and fonts" },
+      { value: "12", label: "pictures from one 3D scene, for three days, two themes and two screen shapes" },
       { value: "0", label: "frameworks or build steps" },
     ],
-    adapt: "For your launch I would build the preview from your real product, connect the waitlist to your email tool, and add analytics so you can see which plan people look at.",
-    stack: ["HTML", "CSS", "JavaScript modules", "Node test runner"],
+    adapt: "For your launch I would build the first screen around your own customer and your real product, connect the waitlist to your email tool, and add analytics so you can see which plan people look at.",
+    stack: ["HTML", "CSS", "JavaScript modules", "3D renders"],
   },
   {
     slug: "cafe-website",
@@ -144,11 +149,12 @@ export const examples: Example[] = [
     name: "Kora Coffee House",
     category: "Websites",
     service: "Websites for organisations and firms",
-    hook: "A café site that answers “are you open, what's on, can I book?” on the first screen.",
-    summary: "Live opening hours, a filterable menu, an events list and table booking, all edited from two plain files.",
+    hook: "A café site that looks like the café. The signboard says when it closes, and the shutter comes down when it does.",
+    summary: "A shopfront that follows the opening hours, a filterable menu, events and table booking, all edited from two plain files.",
     demo: "/demos/kora-coffee-house/index.html",
+    cover: "/demos/kora-coffee-house/assets/cover.webp",
     year: "2026",
-    colors: { bg: "#1f3b63", ink: "#f6f5f1", accent: "#c8372d" },
+    colors: { bg: "#d8b4a7", ink: "#33060f", accent: "#6a1023" },
     forWho:
       "Cafés, restaurants, salons and other local businesses that mostly live on Instagram. The demo is a site for Kora Coffee House, a made-up café in Mumbai.",
     problem: [
@@ -159,8 +165,8 @@ export const examples: Example[] = [
     ],
     approach: [
       {
-        title: "Answer the question before it's asked",
-        body: "The first thing on the page is a live badge, “Open now · until 11 pm”, worked out from the hours in Mumbai time. It stays right for a visitor whose phone is set to another time zone.",
+        title: "The shopfront is the answer",
+        body: "The page opens on the café itself. Its signboard reads “Open until 6 pm today”, the shutter is half down in the last hour and shut after closing. It follows Mumbai time, even for a visitor whose phone is set elsewhere, and a slider shows any other time today.",
       },
       {
         title: "Content in files the owner can edit",
@@ -172,23 +178,24 @@ export const examples: Example[] = [
       },
       {
         title: "No framework",
-        body: "Plain HTML, CSS and a few small modules, about 7 KB compressed. It loads fast on a weak signal and costs nothing to host.",
+        body: "Plain HTML, CSS and two small modules, about 11 KB compressed. The page loads one picture of the shop, cut for the screen it is on, and costs nothing to host.",
       },
     ],
     built: [
-      "“Open now” badge and an opening-hours table that marks today",
-      "Menu with sections, keyboard-friendly tabs and dietary filters",
+      "Signboard and shutter that follow the opening hours, by day and by night",
+      "Slider to check any other time today, and an hours table that marks today",
+      "Menu with filters for house favourites, vegetarian and vegan",
       "Events list that hides past events by itself",
       "Table booking with day-aware time slots and inline checks",
-      "Structured data for search engines, and reduced-motion support",
+      "Structured data for search engines, and light and dark themes with a switch",
     ],
     shows: [
-      { value: "7 KB", label: "HTML, CSS and JS, compressed" },
+      { value: "11 KB", label: "HTML, CSS and JS, compressed, before pictures and fonts" },
       { value: "0", label: "frameworks or build steps" },
       { value: "2", label: "files the owner edits" },
     ],
-    adapt: "For your business I would send bookings to WhatsApp or email, add your photos, and set up your Google Business profile so your hours match everywhere.",
-    stack: ["HTML", "CSS", "JavaScript modules", "JSON content", "Node test runner"],
+    adapt: "For your business I would send bookings to WhatsApp or email, rebuild the shopfront from photos of yours, and set up your Google Business profile so your hours match everywhere.",
+    stack: ["HTML", "CSS", "JavaScript modules", "JSON content", "3D renders"],
   },
 ];
 

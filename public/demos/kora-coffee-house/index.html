@@ -6,131 +6,99 @@
   <title>Kora Coffee House · Bandra West (demo)</title>
   <meta name="description" content="Example café website by Aditya Mer, built for a made-up café called Kora Coffee House." />
   <meta name="robots" content="noindex" />
-  <meta name="theme-color" content="#1f3b63" />
+  <meta name="theme-color" content="#6a1023" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="preload" href="assets/fonts/gabarito-700.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="styles.css" />
+  <script>try { const t = localStorage.getItem("kora-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"Kora Coffee House (demo)","servesCuisine":"Coffee, Indian breakfast","priceRange":"₹₹","address":{"@type":"PostalAddress","addressLocality":"Mumbai","addressCountry":"IN"}}
   </script>
 </head>
 <body>
-  <div class="demo-bar" role="note">
-    Example website by <a href="https://www.adityamer.dev/examples/cafe-website">Aditya Mer</a>. Kora Coffee House is a made-up café, and nothing on this page is sent anywhere.
-  </div>
+  <div class="demo-bar" role="note">Example website by <a href="https://www.adityamer.dev/examples/cafe-website">Aditya Mer</a>. Kora is a made-up café, and nothing here is sent.</div>
 
-  <header class="top">
-    <a class="logo" href="#home" aria-label="Kora Coffee House, home">
-      <img src="assets/favicon.svg" alt="" width="34" height="34" />
-      <span>Kora</span>
-    </a>
+  <header class="top" id="home">
+    <a class="logo" href="#home">Kora Coffee House</a>
     <nav aria-label="Main">
       <a href="#menu">Menu</a>
-      <a href="#events">Events</a>
-      <a href="#visit">Visit</a>
+      <a href="#events">What’s on</a>
+      <a href="#visit">Find us</a>
     </nav>
-    <a class="btn btn-small" href="#book">Book a table</a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Switch between day and night">
+      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2V4M12 20V22M4.93005 4.93018L6.34005 6.34018M17.66 17.6602L19.07 19.0702M2 12H4M20 12H22M6.34005 17.6602L4.93005 19.0702M19.07 4.93018L17.66 6.34018M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12Z"/></svg>
+      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486C20.8912 14.2221 20.2966 15.894 19.273 17.2994C18.2494 18.7048 16.8406 19.7837 15.217 20.4055C13.5933 21.0274 11.8243 21.1656 10.1237 20.8035C8.42318 20.4414 6.86392 19.5945 5.63442 18.3651C4.40493 17.1358 3.55785 15.5766 3.19558 13.8761C2.83331 12.1756 2.97136 10.4065 3.59304 8.78279C4.21472 7.15906 5.29342 5.75016 6.69874 4.72641C8.10406 3.70265 9.77583 3.10788 11.512 3.01397C11.917 2.99197 12.129 3.47397 11.914 3.81697C11.1949 4.96753 10.8869 6.32784 11.0405 7.67592C11.194 9.024 11.7999 10.2803 12.7593 11.2396C13.7187 12.199 14.9749 12.805 16.323 12.9585C17.6711 13.112 19.0314 12.8041 20.182 12.085C20.526 11.87 21.007 12.081 20.985 12.486Z"/></svg>
+    </button>
+    <a class="btn top-book" href="#book">Book a table</a>
   </header>
 
-  <main id="home">
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="status" id="open-status" aria-live="polite">Checking today's hours…</p>
-        <h1>Slow coffee, quick smiles.</h1>
-        <p class="lead" id="tagline"></p>
-        <div class="hero-actions">
-          <a class="btn" href="#book">Book a table</a>
-          <a class="btn btn-ghost" href="#menu">See the menu</a>
-        </div>
+  <main>
+    <section class="shop" id="shop" data-state="open">
+      <div class="front" role="img" aria-label="Kora's shopfront: a maroon signboard over a striped awning, a chequered counter and stools"></div>
+      <div class="sign">
+        <h1 id="sign" aria-live="polite">Kora Coffee House</h1>
+        <p id="tagline">Coffee, chai and all-day food in Bandra West</p>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <svg viewBox="0 0 400 400" class="cup">
-          <defs>
-            <pattern id="tiles" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#f6f5f1"/><rect width="20" height="20" fill="#1f3b63"/><rect x="20" y="20" width="20" height="20" fill="#1f3b63"/></pattern>
-          </defs>
-          <rect width="400" height="290" fill="#dfe9f1" />
-          <rect y="290" width="400" height="110" fill="url(#tiles)" />
-          <path d="M0 290h400" stroke="#1f3b63" stroke-width="4" />
-          <g fill="none" stroke="#1f3b63" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M112 252l-10 96M288 252l10 96" />
-            <path class="steam" d="M168 98c-10-14 10-22 0-38" />
-            <path class="steam s2" d="M200 92c-10-14 10-22 0-38" />
-            <path class="steam s3" d="M232 98c-10-14 10-22 0-38" />
-          </g>
-          <rect x="44" y="236" width="312" height="16" rx="3" fill="#ffffff" stroke="#1f3b63" stroke-width="5" />
-          <ellipse cx="200" cy="230" rx="84" ry="8" fill="#ffffff" stroke="#1f3b63" stroke-width="5" />
-          <path d="M270 140h12a20 20 0 0 1 0 40h-12" fill="none" stroke="#1f3b63" stroke-width="6" stroke-linecap="round" />
-          <path d="M130 120h140v52a52 52 0 0 1-52 52h-36a52 52 0 0 1-52-52z" fill="#ffffff" />
-          <rect x="130" y="150" width="140" height="14" fill="#c8372d" />
-          <path d="M130 120h140v52a52 52 0 0 1-52 52h-36a52 52 0 0 1-52-52z" fill="none" stroke="#1f3b63" stroke-width="6" stroke-linejoin="round" />
-          <ellipse cx="200" cy="120" rx="70" ry="10" fill="#6b3f26" stroke="#1f3b63" stroke-width="6" />
-        </svg>
+    </section>
+
+    <section class="clock" aria-label="Check another time today">
+      <a class="btn" href="#book">Book a table</a>
+      <div class="slide">
+        <label for="at" id="at-text">Slide to check another time.</label>
+        <button type="button" id="now" hidden>Back to now</button>
+        <input id="at" type="range" min="360" max="1425" step="15" value="720" disabled />
       </div>
     </section>
 
     <section class="menu" id="menu" aria-labelledby="menu-h">
-      <div class="sec-head">
+      <div class="menu-head">
         <h2 id="menu-h">Menu</h2>
-        <p class="muted" id="menu-updated"></p>
+        <div class="pick" id="filters" role="group" aria-label="Show">
+          <button type="button" aria-pressed="true" data-tag="all">Everything</button>
+          <button type="button" aria-pressed="false" data-tag="signature">House favourites</button>
+          <button type="button" aria-pressed="false" data-tag="veg">Vegetarian</button>
+          <button type="button" aria-pressed="false" data-tag="vegan">Vegan</button>
+        </div>
       </div>
-      <div class="tabs" role="tablist" aria-label="Menu sections" id="menu-tabs"></div>
-      <div class="filters" role="group" aria-label="Dietary filter" id="menu-filters">
-        <button type="button" class="chip" aria-pressed="true" data-tag="all">Everything</button>
-        <button type="button" class="chip" aria-pressed="false" data-tag="veg">Vegetarian</button>
-        <button type="button" class="chip" aria-pressed="false" data-tag="vegan">Vegan</button>
-        <button type="button" class="chip" aria-pressed="false" data-tag="signature">House favourites</button>
-      </div>
-      <ul class="items" id="menu-items" role="tabpanel" aria-live="polite"></ul>
+      <div class="board" id="board" aria-live="polite"></div>
+      <p class="small" id="menu-updated"></p>
     </section>
 
     <section class="events" id="events" aria-labelledby="events-h">
-      <div class="sec-head">
-        <h2 id="events-h">What's on</h2>
-        <p class="muted">Small events, mostly free, always with coffee.</p>
-      </div>
-      <ol class="event-list" id="event-list"></ol>
+      <h2 id="events-h">What’s on</h2>
+      <ol id="event-list"></ol>
     </section>
 
-    <section class="book" id="book" aria-labelledby="book-h">
-      <div>
-        <h2 id="book-h">Book a table</h2>
-        <p class="muted">Walk-ins are always welcome. Book ahead for groups of four or more, or for weekend brunch.</p>
+    <section class="come">
+      <div class="book" id="book">
+        <h2>Book a table</h2>
+        <p class="muted">Walk in any time. Book ahead for four or more, or for a weekend morning.</p>
+        <form id="book-form" novalidate>
+          <fieldset id="book-fields" disabled>
+            <label class="half">Name<input name="name" autocomplete="name" required /></label>
+            <label class="half">Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9+ ]{10,15}" /></label>
+            <label class="third">Date<input name="date" type="date" required /></label>
+            <label class="third">Time<select name="time" required></select></label>
+            <label class="third">Guests<input name="guests" type="number" min="1" max="12" value="2" required /></label>
+            <label>Anything we should know?<textarea name="note" rows="2" placeholder="High chair, birthday, a quiet corner"></textarea></label>
+            <button class="btn" type="submit">Ask for this table</button>
+            <p class="form-msg" id="form-msg" role="status"></p>
+          </fieldset>
+        </form>
       </div>
-      <form id="book-form" novalidate>
-        <fieldset id="book-fields" disabled>
-        <div class="row">
-          <label>Name<input name="name" autocomplete="name" required /></label>
-          <label>Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9+ ]{10,15}" /></label>
-        </div>
-        <div class="row">
-          <label>Date<input name="date" type="date" required /></label>
-          <label>Time<select name="time" required></select></label>
-          <label>Guests<input name="guests" type="number" min="1" max="12" value="2" required /></label>
-        </div>
-        <label>Anything we should know?<textarea name="note" rows="3" placeholder="High chair, birthday, a quiet corner…"></textarea></label>
-        <button class="btn" type="submit">Request booking</button>
-        <p class="form-msg" id="form-msg" role="status"></p>
-        </fieldset>
-      </form>
-    </section>
-
-    <section class="visit" id="visit" aria-labelledby="visit-h">
-      <div>
-        <h2 id="visit-h">Visit</h2>
+      <div class="visit" id="visit">
+        <h2>Find us</h2>
         <p id="address"></p>
-        <p class="muted">Two minutes from the bus stop. Bicycle parking out front.</p>
+        <table aria-label="Opening hours"><tbody id="hours"></tbody></table>
       </div>
-      <table class="hours" aria-label="Opening hours"><tbody id="hours"></tbody></table>
     </section>
   </main>
 
   <footer class="foot">
-    <p>© <span id="year"></span> Kora Coffee House. A made-up café.</p>
-    <p>Example site designed and built by <a href="https://www.adityamer.dev">Aditya Mer</a>.</p>
+    <span>Kora Coffee House is a made-up café.</span>
+    <span>Designed and built by <a href="https://www.adityamer.dev">Aditya Mer</a>.</span>
   </footer>
-
+  <noscript><p class="noscript">This demo needs JavaScript for the hours, the menu and booking.</p></noscript>
   <script type="module" src="app.js"></script>
 </body>
 </html>
