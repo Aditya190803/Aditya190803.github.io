@@ -5,18 +5,16 @@ export interface ClientWork {
   client: string;
   sector: string;
   kind: string;
-  url: string;
-  domain: string;
+  /** The site I built for them. Left out when my work there isn't a public site. */
+  url?: string;
+  domain?: string;
   summary: string;
   image?: string;
   /** Pixel height of the (1600px wide) capture; taller than 1000 means it scrolls inside its frame. */
   imageHeight?: number;
-  /** Short label over the screenshot, for when the picture needs explaining. */
-  imageNote?: string;
   year?: string;
-  /** Private work: left out of the résumé's public list. Without an image it shows as a text tile. */
+  /** Internal work: left out of the résumé's public list, and shown as a text tile with no picture. */
   private?: boolean;
-  tileLabel?: string;
 }
 
 export interface Service {
@@ -172,15 +170,10 @@ export const clientWork: ClientWork[] = [
     slug: "ska",
     client: "Shah Kapadia & Associates",
     sector: "Chartered accountants",
-    kind: "Freelance work",
-    url: "https://theska.in",
-    domain: "theska.in",
-    summary: "Started in April 2026 and led to a full-time role in the firm's IT team.",
-    image: "/work/ska-tall.webp",
-    imageHeight: 2600,
-    imageNote: "Their site. My work is internal.",
+    kind: "Internal work, in the firm's IT team",
+    summary:
+      "Freelance from April 2026, full time from July 2026. I didn't make the firm's website.",
     private: true,
-    tileLabel: "SKA",
   },
 ];
 
@@ -405,7 +398,7 @@ export const projects: Project[] = [
     homeOrder: 1,
     short: "See how the same story is covered from the left, center and right.",
     featured: true,
-    technologies: ["Next.js", "TypeScript", "Convex", "Clerk"],
+    technologies: ["Next.js", "TypeScript", "Postgres", "Clerk"],
     features: [
       "One story, with headlines from each side",
       "Blindspots that one side barely covers",
@@ -413,7 +406,7 @@ export const projects: Project[] = [
       "Browser extension that rates the news site you are on",
     ],
     image: "/projects/facets.webp",
-    imageAlt: "Facets website: See the story from every side",
+    imageAlt: "Facets website: See every side of the story",
     demo: "https://facets.adityamer.dev",
     github: "https://github.com/Aditya190803/Facets",
     detail: {
@@ -422,7 +415,7 @@ export const projects: Project[] = [
       parts: [
         {
           title: "One event, every side",
-          body: "Reports of the same event become one story, with a bias bar, a headline from each side, and every article listed with its outlet's rating, ownership and country.",
+          body: "Reports of the same event become one story, with a count for left, center and right, a headline from each side, and every article listed with its outlet's rating, ownership and country.",
         },
         {
           title: "Blindspots",
@@ -434,9 +427,15 @@ export const projects: Project[] = [
         },
       ],
       built:
-        "Next.js with a Convex backend that reads the public feeds every 30 minutes. Articles are grouped by the distinctive words their headlines share, with common words counting for less, and stories that turn out to be the same event are merged. Outlet ratings are the project's own and readers can challenge them.",
-      status:
-        "In active development. The live site is an earlier version built around the fact-checker, and the news feed is in the open-source code.",
+        "Next.js with a Postgres database, and a scheduled job that reads the public feeds. Articles are grouped by the distinctive words their headlines share, with common words counting for less, and stories that turn out to be the same event are merged. Outlet ratings are the project's own and readers can challenge them.",
+      status: "Live, free to read and with no account needed.",
+      shot: {
+        src: "/projects/facets-story.webp",
+        alt: "A Facets story page with one headline each from the left, the center and the right",
+        width: 1308,
+        height: 818,
+        caption: "One story, with a headline from each side.",
+      },
     },
   },
   {
@@ -580,6 +579,53 @@ export const projects: Project[] = [
     },
   },
   {
+    slug: "visualml",
+    title: "VisualML",
+    category: "Web apps",
+    year: "2026",
+    description:
+      "Machine learning in 46 lessons, each with a real model running in your browser. Drag the knobs, break the model, rewind it, and see what changes.",
+    short: "46 machine learning lessons, each with a real model running in your browser.",
+    technologies: ["Next.js", "TypeScript", "Three.js", "Web Workers"],
+    features: [
+      "Train a network that reads handwriting, then draw your own digits for it",
+      "Train a small GPT and see what each word pays attention to",
+      "Practice questions, a glossary and a map of how the lessons connect",
+      "Progress saved in the browser, with no account",
+    ],
+    image: "/projects/visualml.webp",
+    imageAlt: "VisualML website: Learn machine learning by watching it learn",
+    demo: "https://visual-ml.adityamer.dev",
+    detail: {
+      seoTitle: "VisualML, learn machine learning by watching it learn",
+      why: "Machine learning is usually explained with equations or finished diagrams. VisualML puts a working model in front of you, so you can change something and watch what happens to it.",
+      parts: [
+        {
+          title: "Break it and see why",
+          body: "Every lesson has its own controls. Make the steps of gradient descent too big and the ball bounces out of the valley. Turn on a slippery floor and the maze agent learns to keep away from the pits.",
+        },
+        {
+          title: "From a straight line to a GPT",
+          body: "Eight modules start with fitting a line through points and go on to language, vision, reinforcement learning, generative models, classic methods, and graphs and recommendations. School algebra is all the maths you need.",
+        },
+        {
+          title: "Guess first, then check",
+          body: "Each lesson asks what you think will happen before you press play, and ends with questions on what you saw.",
+        },
+      ],
+      built:
+        "A Next.js site with the learning code written from scratch in TypeScript, down to the backpropagation. The digit reader and the small GPT train in web workers so the page stays smooth. The GPT-2 lesson is the exception: it downloads a ready-made model. The loss landscape is drawn in 3D with Three.js, with a flat map for browsers that can't show it.",
+      status: "Live, with all 46 lessons open.",
+      shot: {
+        src: "/projects/visualml-maze.webp",
+        alt: "VisualML lesson where an agent has learned the way through a maze, with the value of each square and its best move",
+        width: 992,
+        height: 620,
+        caption: "The Q-learning lesson, after 520 runs through the maze.",
+      },
+    },
+  },
+  {
     slug: "ats",
     title: "Application Tracking System",
     category: "Web apps",
@@ -596,12 +642,13 @@ export const projects: Project[] = [
     technologies: ["Next.js", "Convex", "Gemini", "TypeScript"],
     features: [
       "Match score with strengths and gaps",
+      "Job posting and résumé side by side, with matching keywords joined",
       "Cover letters with adjustable tone and length",
       "Tailored LaTeX résumés from templates",
       "Searchable history",
     ],
     image: "/projects/ats.webp",
-    imageAlt: "ATS website offering résumé analysis and cover letters",
+    imageAlt: "ATS website: Put your resume and the job side by side",
     demo: "https://ats.adityamer.dev",
     github: "https://github.com/Aditya190803/Application-Tracking-System",
     detail: {
@@ -610,7 +657,7 @@ export const projects: Project[] = [
       parts: [
         {
           title: "See the gaps",
-          body: "Upload a PDF résumé and paste the job description to get a match score, strengths, weaknesses and the skills that are missing.",
+          body: "Upload a PDF résumé and paste the job description to get a match score, strengths and weaknesses. The two sit side by side, with each keyword joined to the line that covers it and the missing ones listed.",
         },
         {
           title: "Draft the letter",
