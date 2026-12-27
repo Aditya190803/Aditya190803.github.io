@@ -126,7 +126,7 @@ export function Work() {
     <Section
       id="work"
       title="Work"
-      sub="A few recent client projects, each designed, built and handed over to the team that runs it."
+      sub="Two client sites I designed, built and handed over, and the internal work I do for a firm now."
     >
       <div className="clients">
         {clientWork.map((w, i) => (
@@ -140,16 +140,16 @@ export function Work() {
                   height={w.imageHeight ?? 1000}
                   sizes="(max-width: 899px) 90vw, 380px"
                 />
-                {w.imageNote && <span className="tag mono">{w.imageNote}</span>}
               </a>
             ) : (
-              <a className="tile" href={w.url} {...ext} aria-label={`${w.client}, ${w.domain}`}>
-                <b>{w.tileLabel}</b>
+              // No picture and no link: a screenshot of the firm's website would look like my work.
+              <div className="tile">
+                <b>Internal work</b>
                 <span className="mono lock">
                   <LockIcon style={{ width: 12, height: 12 }} />
-                  Private work for the firm
+                  Private to the firm
                 </span>
-              </a>
+              </div>
             )}
             <div className="card-body">
               <div>
@@ -157,9 +157,11 @@ export function Work() {
                 <h3>{w.client}</h3>
                 <p className="kind">{w.kind}</p>
               </div>
-              <a className="go" href={w.url} {...ext}>
-                {w.domain} <OutIcon />
-              </a>
+              {w.url && (
+                <a className="go" href={w.url} {...ext}>
+                  {w.domain} <OutIcon />
+                </a>
+              )}
               <p className="sum">{w.summary}</p>
             </div>
           </article>
