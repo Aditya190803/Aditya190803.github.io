@@ -444,9 +444,9 @@ export const projects: Project[] = [
     category: "Web apps",
     year: "2026",
     description:
-      "A free, open-source web interface for TrueNAS that puts storage, shared folders, apps, backups and virtual machines in plain language. It runs on your own NAS, with no cloud account.",
+      "A simpler, more intuitive web interface for TrueNAS, for people who want good defaults instead of settings to tweak. It is free and open source, and runs on your own NAS with no cloud account.",
     homeOrder: 2,
-    short: "A plain-language web interface for TrueNAS, running on your own NAS.",
+    short: "A simpler interface for TrueNAS, with the best defaults already picked.",
     featured: true,
     technologies: ["Go", "JSON-RPC", "WebSocket", "Docker"],
     features: [
@@ -456,12 +456,12 @@ export const projects: Project[] = [
       "Virtual machines from your own ISO file",
     ],
     image: "/projects/openhex.webp",
-    imageAlt: "OpenHex website: Your NAS, in words you already use",
+    imageAlt: "OpenHex website: The easy way to run TrueNAS",
     demo: "https://openhex.adityamer.dev",
     github: "https://github.com/Aditya190803/openhex",
     detail: {
       seoTitle: "OpenHex, a simpler web interface for TrueNAS",
-      why: "TrueNAS is powerful, but it is written for people who run servers for a living. OpenHex keeps the same system underneath and gives each part the name you would use at home, so everyday jobs don't need the TrueNAS interface.",
+      why: "TrueNAS is powerful, but its own interface expects you to know which settings to change. OpenHex keeps the same system underneath and picks sensible settings for you, so you can set up storage, folders, apps and backups without tweaking anything first.",
       parts: [
         {
           title: "Storage without the jargon",
@@ -480,11 +480,11 @@ export const projects: Project[] = [
         "One Go program with its interface built in. It talks only to the TrueNAS box, through TrueNAS's own JSON-RPC API over WebSocket, and serves HTTPS from the first start. A built-in demo mode runs a stand-in TrueNAS in memory, which is also what it is tested against.",
       status: "Early version. It is tested against the stand-in TrueNAS, not yet on real hardware.",
       shot: {
-        src: "/projects/openhex-apps.webp",
-        alt: "OpenHex app catalog listing Jellyfin, Plex, Immich and Nextcloud",
+        src: "/projects/openhex-home.webp",
+        alt: "OpenHex home screen with warnings, installed apps, free storage, folders and the last hour of processor and memory use",
         width: 1600,
         height: 1000,
-        caption: "The app catalog, in demo mode.",
+        caption: "The home screen, in demo mode.",
       },
     },
   },
