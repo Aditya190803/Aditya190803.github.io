@@ -32,9 +32,11 @@ export function joinSmall(blocks, min) {
   const out = [...blocks].sort((a, b) => b.value - a.value);
   while (out.length > 1 && out.at(-1).value < min) {
     const small = out.pop(), next = out.pop();
-    const cats = [...next.cats, ...small.cats];
+    const cats = [...next.cats, ...small.cats], value = next.value + small.value;
+    // Money left over has no payments to list, so a block that holds it stays the "left" block.
+    if (next.id === "left" || small.id === "left") { out.push({ id: "left", cats, name: "Left over and invested", brief: "Left", value }); continue; }
     const name = cats.length === 2 ? `${labelOf(cats[0])}${/ and /.test(labelOf(cats[0])) ? "," : " and"} ${labelOf(cats[1]).toLowerCase()}` : "Smaller things";
-    out.push({ id: cats.join("+"), cats, name, brief: brief(cats), value: next.value + small.value });
+    out.push({ id: cats.join("+"), cats, name, brief: brief(cats), value });
     out.sort((a, b) => b.value - a.value);
   }
   return out;

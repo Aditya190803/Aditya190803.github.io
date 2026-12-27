@@ -8,6 +8,11 @@ describe("blog", () => {
     expect(body.trim()).toBe("# Body");
   });
 
+  it("removes quotes only when they wrap the whole value", () => {
+    const { data } = parseFrontMatter('---\ntitle: Working with "draft"\nsummary: "All of it"\n---\n');
+    expect(data).toEqual({ title: 'Working with "draft"', summary: "All of it" });
+  });
+
   it("only accepts filenames that make clean web addresses", () => {
     expect(SLUG.test("my-first-post")).toBe(true);
     expect(SLUG.test("why-next#routing")).toBe(false);

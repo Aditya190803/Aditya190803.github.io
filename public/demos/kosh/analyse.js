@@ -110,7 +110,7 @@ export function parseCSV(text) {
       const raw = String(c[cols.amount]); const v = money(raw);
       // "₹ -500.00" is a debit: read the sign after any currency mark.
       const bare = raw.trim().replace(/^(?:₹|rs\.?|inr|\$)\s*/i, "");
-      if (/^-|^\(\s*[\d,.]+\s*\)$|dr\.?\s*$/i.test(bare)) debit = v; else credit = v;
+      if (/^-|^\(\s*[\d,.]+\s*\)$|^dr\b|dr\.?\s*$/i.test(bare)) debit = v; else credit = v;
     }
     if (!debit && !credit) { skipped++; continue; }
     rows.push(enrich({ date, narration: c[cols.narr] ?? "", debit, credit }));

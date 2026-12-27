@@ -182,7 +182,8 @@ function drawDetail() {
   if (!picked) { h.textContent = "Nothing in this month"; sub.textContent = ""; out.replaceChildren(); return; }
   if (picked.id === "left") {
     h.textContent = "Left over, month by month";
-    sub.textContent = "What came in, less everything that went out.";
+    const put = rows.filter((r) => r.date.startsWith(ym) && picked.cats.includes(r.category)).reduce((t, r) => t + r.debit, 0);
+    sub.textContent = `What came in, less everything that went out.${put ? ` The block also holds ${inr(put)} you invested.` : ""}`;
     out.replaceChildren(...[...months].reverse().map((m) => {
       const x = monthOf(rows, m), li = el("li");
       li.append(el("span", "date", shortMonth(m)), el("span", "who", x.short ? "Spent more than came in" : `${inr(x.went)} of ${inr(x.came)} went out`), el("span", "amt", x.short ? `−${inr(x.short)}` : inr(x.came - x.went)));
