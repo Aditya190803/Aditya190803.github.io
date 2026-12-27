@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { PageHead } from "@/components/PageHead";
 import { Process } from "@/components/Process";
 import { services } from "@/lib/data";
+import { examples } from "@/lib/examples";
 import { breadcrumbLd, pageMeta, serviceLd } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -35,6 +36,13 @@ export default function ServicesPage() {
                     {e.label}
                   </Link>
                 ))}
+                {examples
+                  .filter((e) => e.service === s.title)
+                  .map((e) => (
+                    <Link href={`/examples/${e.slug}`} key={e.slug}>
+                      {e.kind} (demo)
+                    </Link>
+                  ))}
               </p>
             </div>
             <div>

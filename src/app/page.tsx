@@ -1,6 +1,7 @@
 import { Contact } from "@/components/Contact";
 import { JsonLd } from "@/components/JsonLd";
-import { About, Faq, Hero, Projects, Research, Services, Work } from "@/components/Home";
+import { About, Examples, Faq, Hero, Projects, Research, Services, Work } from "@/components/Home";
+import { LatestPosts } from "@/components/LatestPosts";
 import { profilePageLd } from "@/lib/seo";
 
 export default function Home() {
@@ -9,10 +10,12 @@ export default function Home() {
       <JsonLd graph={[profilePageLd]} />
       <Hero />
       <Work />
+      <Examples />
       <Projects />
       <Services />
       <About />
       <Research />
+      <LatestPosts />
       <Faq />
       <Contact />
     </>

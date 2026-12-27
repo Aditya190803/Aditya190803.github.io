@@ -13,6 +13,8 @@ import {
   projects,
   services,
 } from "@/lib/data";
+import { examples } from "@/lib/examples";
+import { ExampleCard } from "./ExampleCard";
 import { ArrowIcon, DownIcon, GitHubIcon, LockIcon, OutIcon, PlusIcon } from "./icons";
 import { Process } from "./Process";
 import { ProjectLinks } from "./ProjectLinks";
@@ -166,6 +168,27 @@ export function Work() {
             </div>
           </article>
         ))}
+      </div>
+    </Section>
+  );
+}
+
+export function Examples() {
+  return (
+    <Section
+      id="examples"
+      title="What I can build"
+      sub="Working examples you can open and use: a finance tool, a product launch page and a small-business website."
+    >
+      <div className="cs-grid">
+        {examples.map((e, i) => (
+          <ExampleCard e={e} i={i} key={e.slug} />
+        ))}
+      </div>
+      <div className="links sec-foot">
+        <Link href="/examples">
+          How each one works <ArrowIcon />
+        </Link>
       </div>
     </Section>
   );

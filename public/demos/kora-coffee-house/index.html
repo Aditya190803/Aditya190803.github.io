@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kora Coffee House · Bandra West (demo)</title>
+  <meta name="description" content="Example café website by Aditya Mer, built for a made-up café called Kora Coffee House." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#6a1023" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="assets/fonts/gabarito-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+  <script>try { const t = localStorage.getItem("kora-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"Kora Coffee House (demo)","servesCuisine":"Coffee, Indian breakfast","priceRange":"₹₹","address":{"@type":"PostalAddress","addressLocality":"Mumbai","addressCountry":"IN"}}
+  </script>
+</head>
+<body>
+  <div class="demo-bar" role="note">Example website by <a href="https://www.adityamer.dev/examples/cafe-website">Aditya Mer</a>. Kora is a made-up café, and nothing here is sent.</div>
+
+  <header class="top" id="home">
+    <a class="logo" href="#home">Kora Coffee House</a>
+    <nav aria-label="Main">
+      <a href="#menu">Menu</a>
+      <a href="#events">What’s on</a>
+      <a href="#visit">Find us</a>
+    </nav>
+    <button class="icon-btn" id="theme" type="button" aria-label="Switch between day and night">
+      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2V4M12 20V22M4.93005 4.93018L6.34005 6.34018M17.66 17.6602L19.07 19.0702M2 12H4M20 12H22M6.34005 17.6602L4.93005 19.0702M19.07 4.93018L17.66 6.34018M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12Z"/></svg>
+      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486C20.8912 14.2221 20.2966 15.894 19.273 17.2994C18.2494 18.7048 16.8406 19.7837 15.217 20.4055C13.5933 21.0274 11.8243 21.1656 10.1237 20.8035C8.42318 20.4414 6.86392 19.5945 5.63442 18.3651C4.40493 17.1358 3.55785 15.5766 3.19558 13.8761C2.83331 12.1756 2.97136 10.4065 3.59304 8.78279C4.21472 7.15906 5.29342 5.75016 6.69874 4.72641C8.10406 3.70265 9.77583 3.10788 11.512 3.01397C11.917 2.99197 12.129 3.47397 11.914 3.81697C11.1949 4.96753 10.8869 6.32784 11.0405 7.67592C11.194 9.024 11.7999 10.2803 12.7593 11.2396C13.7187 12.199 14.9749 12.805 16.323 12.9585C17.6711 13.112 19.0314 12.8041 20.182 12.085C20.526 11.87 21.007 12.081 20.985 12.486Z"/></svg>
+    </button>
+    <a class="btn top-book" href="#book">Book a table</a>
+  </header>
+
+  <main>
+    <section class="shop" id="shop" data-state="open">
+      <div class="front" role="img" aria-label="Kora's shopfront: a maroon signboard over a striped awning, a chequered counter and stools"></div>
+      <div class="sign">
+        <h1 id="sign" aria-live="polite">Kora Coffee House</h1>
+        <p id="tagline">Coffee, chai and all-day food in Bandra West</p>
+      </div>
+    </section>
+
+    <section class="clock" aria-label="Check another time today">
+      <a class="btn" href="#book">Book a table</a>
+      <div class="slide">
+        <label for="at" id="at-text">Slide to check another time.</label>
+        <button type="button" id="now" hidden>Back to now</button>
+        <input id="at" type="range" min="360" max="1425" step="15" value="720" disabled />
+      </div>
+    </section>
+
+    <section class="menu" id="menu" aria-labelledby="menu-h">
+      <div class="menu-head">
+        <h2 id="menu-h">Menu</h2>
+        <div class="pick" id="filters" role="group" aria-label="Show">
+          <button type="button" aria-pressed="true" data-tag="all">Everything</button>
+          <button type="button" aria-pressed="false" data-tag="signature">House favourites</button>
+          <button type="button" aria-pressed="false" data-tag="veg">Vegetarian</button>
+          <button type="button" aria-pressed="false" data-tag="vegan">Vegan</button>
+        </div>
+      </div>
+      <div class="board" id="board" aria-live="polite"></div>
+      <p class="small" id="menu-updated"></p>
+    </section>
+
+    <section class="events" id="events" aria-labelledby="events-h">
+      <h2 id="events-h">What’s on</h2>
+      <ol id="event-list"></ol>
+    </section>
+
+    <section class="come">
+      <div class="book" id="book">
+        <h2>Book a table</h2>
+        <p class="muted">Walk in any time. Book ahead for four or more, or for a weekend morning.</p>
+        <form id="book-form" novalidate>
+          <fieldset id="book-fields" disabled>
+            <label class="half">Name<input name="name" autocomplete="name" required /></label>
+            <label class="half">Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9+ ]{10,15}" /></label>
+            <label class="third">Date<input name="date" type="date" required /></label>
+            <label class="third">Time<select name="time" required></select></label>
+            <label class="third">Guests<input name="guests" type="number" min="1" max="12" value="2" required /></label>
+            <label>Anything we should know?<textarea name="note" rows="2" placeholder="High chair, birthday, a quiet corner"></textarea></label>
+            <button class="btn" type="submit">Ask for this table</button>
+            <p class="form-msg" id="form-msg" role="status"></p>
+          </fieldset>
+        </form>
+      </div>
+      <div class="visit" id="visit">
+        <h2>Find us</h2>
+        <p id="address"></p>
+        <table aria-label="Opening hours"><tbody id="hours"></tbody></table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Kora Coffee House is a made-up café.</span>
+    <span>Designed and built by <a href="https://www.adityamer.dev">Aditya Mer</a>.</span>
+  </footer>
+  <noscript><p class="noscript">This demo needs JavaScript for the hours, the menu and booking.</p></noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

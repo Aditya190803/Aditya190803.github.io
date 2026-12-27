@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kosh · See where your salary went (demo)</title>
+  <meta name="description" content="Kosh reads a bank statement in your browser and draws the month to scale. An example project by Aditya Mer." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#f4f5f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+  <script>try { const t = localStorage.getItem("kosh-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body>
+  <div class="demo-bar" role="note">Example project by <a href="https://www.adityamer.dev/examples/kosh">Aditya Mer</a>. Sample data is made up.</div>
+  <header class="top">
+    <a class="logo" href="./"><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><rect class="l-a" width="26" height="26" rx="5"/><rect class="l-b" x="5" y="5" width="7" height="16"/><rect class="l-c" x="13.5" y="5" width="7.5" height="6"/><rect class="l-d" x="13.5" y="12.5" width="7.5" height="8.5"/></svg>Kosh</a>
+    <p class="private"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z"/></svg><span class="long">Your file never leaves this browser</span><span class="brief">Stays in this browser</span></p>
+    <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark">
+      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2V4M12 20V22M4.93005 4.93018L6.34005 6.34018M17.66 17.6602L19.07 19.0702M2 12H4M20 12H22M6.34005 17.6602L4.93005 19.0702M19.07 4.93018L17.66 6.34018M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12Z"/></svg>
+      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486C20.8912 14.2221 20.2966 15.894 19.273 17.2994C18.2494 18.7048 16.8406 19.7837 15.217 20.4055C13.5933 21.0274 11.8243 21.1656 10.1237 20.8035C8.42318 20.4414 6.86392 19.5945 5.63442 18.3651C4.40493 17.1358 3.55785 15.5766 3.19558 13.8761C2.83331 12.1756 2.97136 10.4065 3.59304 8.78279C4.21472 7.15906 5.29342 5.75016 6.69874 4.72641C8.10406 3.70265 9.77583 3.10788 11.512 3.01397C11.917 2.99197 12.129 3.47397 11.914 3.81697C11.1949 4.96753 10.8869 6.32784 11.0405 7.67592C11.194 9.024 11.7999 10.2803 12.7593 11.2396C13.7187 12.199 14.9749 12.805 16.323 12.9585C17.6711 13.112 19.0314 12.8041 20.182 12.085C20.526 11.87 21.007 12.081 20.985 12.486Z"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>See where your salary went.</h1>
+      <div class="hero-side">
+        <p class="lead">Add a bank statement, CSV or PDF. Kosh sorts every payment and shows the month to scale.</p>
+        <div class="actions">
+          <button class="btn" id="choose" type="button">Add a statement</button>
+          <button class="btn btn-line" id="sample" type="button">Try a sample</button>
+          <button class="btn btn-line" id="export" type="button" hidden>Export CSV</button>
+        </div>
+        <input type="file" id="file" accept=".csv,.pdf,text/csv,application/pdf" hidden aria-label="Bank statement, CSV or PDF" />
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="month" id="month" aria-labelledby="month-h">
+      <div class="month-head">
+        <h2 id="month-h"></h2>
+        <p class="source" id="source"></p>
+        <div class="months" id="months" role="group" aria-label="Month"></div>
+      </div>
+      <ul class="keys" id="keys"></ul>
+      <div class="map" id="map" role="group" aria-label="This month's money, drawn to scale"></div>
+    </section>
+
+    <section class="below">
+      <div class="part" id="detail">
+        <h2 id="detail-h"></h2>
+        <p class="muted" id="detail-sub"></p>
+        <ul class="rows" id="detail-rows"></ul>
+      </div>
+      <div class="part">
+        <h2>Leaves every month</h2>
+        <p class="muted" id="rec-sub"></p>
+        <ul class="rows" id="recurring"></ul>
+      </div>
+    </section>
+
+    <details class="all" id="all">
+      <summary>Search all <span id="all-n"></span> payments</summary>
+      <div class="tools">
+        <label>Merchant or description<input id="q" type="search" autocomplete="off" /></label>
+        <label>Category<select id="cat-filter"><option value="">All categories</option></select></label>
+      </div>
+      <ul class="rows" id="all-rows"></ul>
+      <p class="muted" id="all-count" role="status"></p>
+    </details>
+  </main>
+  <noscript><p class="noscript">Kosh reads your statement with JavaScript, in this tab. Turn it on to try the demo.</p></noscript>
+  <footer class="foot"><span>Kosh is an example project. Not financial advice.</span><span>Designed and built by <a href="https://www.adityamer.dev">Aditya Mer</a>.</span></footer>
+  <div class="dropping" id="dropping" aria-hidden="true" hidden><b>Drop your statement</b></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

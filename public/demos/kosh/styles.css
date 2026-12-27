@@ -1,0 +1,136 @@
+/* Kosh: one month of money, drawn to scale. Black is fixed, grey is everyday, yellow is yours to keep. */
+@font-face{font-family:"Schibsted Grotesk";font-weight:400;font-display:swap;src:url(assets/fonts/400.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-weight:600;font-display:swap;src:url(assets/fonts/600.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-weight:700;font-display:swap;src:url(assets/fonts/700.woff2) format("woff2")}
+/* The rupee sign lives in the extended files */
+@font-face{font-family:"Schibsted Grotesk Rupee";font-weight:400;font-display:swap;src:url(assets/fonts/400-ext.woff2) format("woff2");unicode-range:U+20A9,U+20B9-20BA}
+@font-face{font-family:"Schibsted Grotesk Rupee";font-weight:600;font-display:swap;src:url(assets/fonts/600-ext.woff2) format("woff2");unicode-range:U+20A9,U+20B9-20BA}
+@font-face{font-family:"Schibsted Grotesk Rupee";font-weight:700;font-display:swap;src:url(assets/fonts/700-ext.woff2) format("woff2");unicode-range:U+20A9,U+20B9-20BA}
+
+:root{color-scheme:light;--bg:#f4f5f2;--card:#fff;--ink:#14171a;--muted:#5a6167;--line:#d9dcd8;--field:#8a9197;
+  --fixed:#1b1f24;--fixed-t:#fff;--day:#c9d0d6;--day-t:#14171a;--keep:#ffc629;--keep-t:#1a1400;--btn:#14171a;--btn-t:#fff;--btn-h:#343a40;--bad:#a92b12;--pad:28px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101214;--card:#191c1f;--ink:#f1f2ef;--muted:#a0a7ac;--line:#2b3034;--field:#6d757b;
+  --fixed:#e9ebe7;--fixed-t:#14171a;--day:#4a535b;--day-t:#fff;--btn:#ffc629;--btn-t:#1a1400;--btn-h:#ffd566;--bad:#ff9a80}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101214;--card:#191c1f;--ink:#f1f2ef;--muted:#a0a7ac;--line:#2b3034;--field:#6d757b;
+  --fixed:#e9ebe7;--fixed-t:#14171a;--day:#4a535b;--day-t:#fff;--btn:#ffc629;--btn-t:#1a1400;--btn-h:#ffd566;--bad:#ff9a80}
+
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Schibsted Grotesk","Schibsted Grotesk Rupee",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit;text-underline-offset:3px}
+h1,h2,p,ul{margin:0;padding:0}
+ul{list-style:none}
+h1,h2{font-weight:700;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(47px,7.2vw,104px);letter-spacing:-.045em;line-height:1;max-width:9.5em}
+.muted{color:var(--muted)}
+.ic{width:18px;height:18px;flex:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+.demo-bar{background:var(--card);border-bottom:1px solid var(--line);color:var(--muted);text-align:center;font-size:13px;padding:7px 16px}
+.top{display:flex;align-items:center;gap:20px;padding:20px var(--pad) 0}
+.logo{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:700;letter-spacing:-.03em;text-decoration:none;margin-right:auto}
+.l-a{fill:var(--ink)}.l-b{fill:var(--bg)}.l-c{fill:var(--bg);opacity:.6}.l-d{fill:var(--keep)}
+.private{display:flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}
+.brief{display:none}
+.icon-btn{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:6px;background:none;cursor:pointer}
+.icon-btn:hover{background:var(--line)}
+.moon{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sun{display:none}:root:not([data-theme=light]) .moon{display:block}}
+:root[data-theme=dark] .sun{display:none}:root[data-theme=dark] .moon{display:block}
+
+.hero{display:grid;grid-template-columns:minmax(0,2.06fr) minmax(0,1fr);gap:24px 28px;align-items:start;padding:44px var(--pad) 52px}
+.hero-side{padding-top:14px;max-width:440px}
+.lead{font-size:20px;line-height:1.45}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{flex:none;min-height:52px;padding:0 24px;border:1.5px solid var(--btn);border-radius:6px;background:var(--btn);color:var(--btn-t);font-weight:600;font-size:17px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.btn:hover{background:var(--btn-h);border-color:var(--btn-h)}
+.btn:disabled{opacity:.55;cursor:progress}
+.btn-line{background:none;border-color:var(--ink);color:var(--ink)}
+.btn-line:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.status{margin-top:14px;font-weight:600}
+.status:empty{display:none}
+.status.bad{color:var(--bad)}
+
+.month{scroll-margin-top:12px}
+.month-head{display:grid;grid-template-columns:minmax(0,1fr) fit-content(60%);gap:4px 28px;align-items:end;padding:0 var(--pad)}
+.month-head h2{font-size:clamp(22px,2vw,28px)}
+.source{grid-row:2;color:var(--muted);font-size:15px}
+.months{grid-column:2;grid-row:1/3;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.months button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:none;font-weight:600;font-size:15px;cursor:pointer}
+.months button:hover{background:var(--line)}
+.months button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.months button:focus-visible,.block:focus-visible{outline-offset:-5px}
+.keys{position:relative;height:24px;margin:20px 0 8px;font-size:15px;font-weight:600}
+.keys li{position:absolute;top:0;white-space:nowrap;padding-left:var(--pad)}
+.keys i{display:none;width:14px;height:14px;margin-right:8px;vertical-align:-1px}
+.keys.wrap{display:flex;flex-wrap:wrap;gap:4px 20px;height:auto;padding:0 var(--pad)}
+.keys.wrap li{position:static;padding:0}
+.keys.wrap i{display:inline-block}
+.map{position:relative;height:clamp(440px,39vw,600px);overflow:hidden;transition:opacity .2s}
+.map[aria-busy=true]{opacity:.35}
+.block{position:absolute;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;margin:0;padding:20px var(--pad);border:0;border-radius:0;overflow:hidden;text-align:left;cursor:pointer;line-height:1.1;transition:left .35s,top .35s,width .35s,height .35s}
+.block.sm{padding:12px var(--pad)}
+.block.xs{padding:7px 9px}
+.block span{display:block;max-width:100%;white-space:normal;font-weight:600;font-size:15px;line-height:1.25;overflow-wrap:break-word}
+.block b{display:block;margin-top:2px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
+.block.lg span{font-size:22px}
+.block.xs span{font-size:12.5px}
+.block.one{flex-direction:row;align-items:center;gap:6px;padding-block:0}
+.block.one b{margin:0}
+.block.none>*{visibility:hidden}
+.fixed{background:var(--fixed);color:var(--fixed-t)}
+.day{background:var(--day);color:var(--day-t)}
+.keep{background:var(--keep);color:var(--keep-t)}
+.block:hover{box-shadow:inset 0 0 0 2px currentColor}
+.block[aria-pressed=true]{box-shadow:inset 0 0 0 4px currentColor}
+
+.below{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px clamp(40px,10vw,144px);padding:60px var(--pad) 64px}
+.part h2{font-size:32px}
+.part>.muted{margin-top:6px}
+.rows{margin-top:20px}
+.rows li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:2px 16px;align-items:center;min-height:52px;padding:8px 0;border-top:1px solid var(--line);font-size:17px}
+#recurring li{grid-template-columns:minmax(0,1fr) 100px 160px}
+.rows .date,.rows small{color:var(--muted);font-size:15px}
+.rows .who{font-weight:600;overflow-wrap:anywhere}
+.rows .who small{display:block;font-weight:400;font-size:13px}
+.rows .amt{font-weight:600;text-align:right;white-space:nowrap}
+.rows .empty{display:block;color:var(--muted);padding-top:14px}
+.move{display:inline-block;max-width:100%;margin-left:-4px;padding:4px;border:0;border-radius:4px;background:none;color:var(--muted);font-size:14px;cursor:pointer}
+.move:hover{color:var(--ink);background:var(--line)}
+.move option{color:var(--ink);background:var(--card)}
+.more{margin-top:16px;min-height:44px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+
+.all{border-top:1px solid var(--line);padding:0 var(--pad)}
+.all summary{padding:24px 0;font-weight:700;font-size:21px;letter-spacing:-.02em;cursor:pointer}
+.all[open]{padding-bottom:48px}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;max-width:760px}
+.tools label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.tools input,.tools select{min-height:48px;width:100%;padding:0 14px;border:1.5px solid var(--field);border-radius:6px;background:var(--card);font-weight:400;font-size:16px}
+#all-rows{max-height:640px;overflow-y:auto}
+#all-count{margin-top:14px}
+
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;padding:28px var(--pad);border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+.noscript{padding:28px;font-weight:600}
+.dropping{position:fixed;inset:12px;z-index:5;display:grid;place-items:center;background:var(--keep);color:var(--keep-t);border-radius:6px;pointer-events:none}
+.dropping b{font-size:clamp(32px,5vw,64px);letter-spacing:-.04em}
+
+@media (max-width:1000px){.hero{grid-template-columns:1fr;padding:32px var(--pad) 40px}.hero-side{padding-top:0;max-width:560px}}
+@media (max-width:820px){.below{grid-template-columns:1fr}.month-head{grid-template-columns:1fr}.months{grid-column:1;grid-row:3;margin:8px -8px 0}}
+@media (max-width:699px){
+  :root{--pad:20px}
+  .demo-bar{font-size:12px}
+  .private{font-size:13px;gap:6px}.long{display:none}.brief{display:inline}.private .ic{width:14px;height:14px}
+  .top{gap:8px;padding-top:12px}.icon-btn{margin-right:-12px}
+  .hero{padding:20px var(--pad) 32px;gap:14px}
+  .lead{font-size:17px}
+  .actions{gap:10px;margin-top:20px}.btn{flex:1 1 auto;padding:0 14px}
+  .map{height:640px}
+  .block,.block.sm{padding:10px 12px}.block.xs{padding:6px 8px}.block.one{padding-block:0}
+  .block.lg span{font-size:16px}.block span{font-size:14px}
+  .below{padding:44px var(--pad)}.part h2{font-size:27px}
+  .rows li{font-size:16px;grid-template-columns:52px minmax(0,1fr) auto;gap:2px 12px}
+  #recurring li{grid-template-columns:minmax(0,1fr) auto}#recurring small{grid-area:2/1}#recurring .amt{grid-area:1/2/3}
+  .tools{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

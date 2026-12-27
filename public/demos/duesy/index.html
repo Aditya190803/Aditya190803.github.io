@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Duesy · Get invoices paid by the due date (demo)</title>
+  <meta name="description" content="Example landing page by Aditya Mer for Duesy, a made-up app that reminds clients about invoices." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0e1512" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+  <script>try { const t = localStorage.getItem("duesy-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body>
+  <div class="demo-bar" role="note">Example landing page by <a href="https://www.adityamer.dev/examples/duesy">Aditya Mer</a>. Duesy is made up, and the waitlist saves nothing.</div>
+
+  <header class="top" id="top">
+    <a class="logo" href="#top"><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><path class="l-a" d="M0 0h26v13a13 13 0 0 1-13 13H0Z"/><path class="l-b" d="m7 13 4.2 4.2L19 9.4" fill="none" stroke-width="3.2"/></svg>Duesy</a>
+    <nav aria-label="Sections">
+      <a href="#words">Reminders</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark">
+      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2V4M12 20V22M4.93005 4.93018L6.34005 6.34018M17.66 17.6602L19.07 19.0702M2 12H4M20 12H22M6.34005 17.6602L4.93005 19.0702M19.07 4.93018L17.66 6.34018M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12Z"/></svg>
+      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486C20.8912 14.2221 20.2966 15.894 19.273 17.2994C18.2494 18.7048 16.8406 19.7837 15.217 20.4055C13.5933 21.0274 11.8243 21.1656 10.1237 20.8035C8.42318 20.4414 6.86392 19.5945 5.63442 18.3651C4.40493 17.1358 3.55785 15.5766 3.19558 13.8761C2.83331 12.1756 2.97136 10.4065 3.59304 8.78279C4.21472 7.15906 5.29342 5.75016 6.69874 4.72641C8.10406 3.70265 9.77583 3.10788 11.512 3.01397C11.917 2.99197 12.129 3.47397 11.914 3.81697C11.1949 4.96753 10.8869 6.32784 11.0405 7.67592C11.194 9.024 11.7999 10.2803 12.7593 11.2396C13.7187 12.199 14.9749 12.805 16.323 12.9585C17.6711 13.112 19.0314 12.8041 20.182 12.085C20.526 11.87 21.007 12.081 20.985 12.486Z"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" id="hero" data-state="due">
+      <div class="hero-copy">
+        <h1>Get invoices paid by the due date.</h1>
+        <p class="lead">Duesy reminds your client on WhatsApp and email the day before, with a UPI button to pay on the spot.</p>
+        <form class="join" data-join>
+          <label class="sr" for="hero-email">Work email</label>
+          <input id="hero-email" name="email" type="email" placeholder="you@business.in" autocomplete="email" required />
+          <button class="btn" type="submit" disabled>Join the waitlist</button>
+          <p class="form-msg" role="status">Free during the beta. No card needed.</p>
+        </form>
+      </div>
+
+      <div class="desk">
+        <div class="shot" role="img" aria-label="Your client's desk from above, with your printed invoice, papers, a glass of tea and a phone"></div>
+        <div class="screen">
+          <p class="clock" aria-hidden="true"><span id="clock">10:00</span><span id="day">9 Dec</span></p>
+          <div class="view" data-view="sent" hidden>
+            <p class="who"><b>Studio Kite</b><br />Invoice from you</p>
+            <p class="msg">Hi Riya, here’s invoice 1042 for ₹38,000. It’s due on 10 December.</p>
+            <p class="doc"><b>Invoice 1042</b><br />PDF, 1 page</p>
+          </div>
+          <div class="view" data-view="due">
+            <p class="who"><b>Studio Kite</b><br />Reminder by Duesy</p>
+            <p class="msg">Hi Riya! Invoice 1042 for ₹38,000 is due tomorrow. You can pay it here.</p>
+            <button class="pay" id="pay" type="button">Pay ₹38,000</button>
+          </div>
+          <div class="view done" data-view="paid" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12.500 5.500 5.500L20 7"/></svg>
+            <p class="sum">₹38,000</p>
+            <p><b>Paid to Studio Kite</b><br />One day early</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="days" id="days" role="group" aria-label="Follow invoice 1042">
+      <button type="button" data-go="sent" aria-pressed="false"><b>26 Nov</b><span>You send the invoice</span></button>
+      <button type="button" data-go="due" aria-pressed="true"><b>9 Dec</b><span>Duesy reminds Riya</span></button>
+      <button type="button" data-go="paid" aria-pressed="false"><b>9 Dec, 10:04 am</b><span>Riya pays</span></button>
+    </div>
+    <p class="sr" id="say" role="status"></p>
+
+    <section class="yours" aria-labelledby="yours-h">
+      <div class="yours-side">
+        <h2 id="yours-h">See who still owes you.</h2>
+        <p class="big" id="owed"></p>
+        <p class="muted">to come in from <span id="owed-n"></span></p>
+        <button class="btn btn-line" id="step" type="button">Send the next reminder</button>
+        <p class="note" id="step-msg" role="status"></p>
+      </div>
+      <ul class="inv" id="inv"></ul>
+    </section>
+
+    <section class="words" id="words" aria-labelledby="words-h">
+      <div class="words-head">
+        <h2 id="words-h">Reminders go out in your words.</h2>
+        <div class="pick" id="tones" role="group" aria-label="Reminder tone">
+          <button type="button" aria-pressed="true" data-tone="friendly">Friendly</button>
+          <button type="button" aria-pressed="false" data-tone="firm">Firm</button>
+          <button type="button" aria-pressed="false" data-tone="formal">Formal</button>
+        </div>
+      </div>
+      <blockquote id="tone-text" aria-live="polite"></blockquote>
+    </section>
+
+    <section class="facts" aria-labelledby="facts-h">
+      <h2 id="facts-h">Then it runs without you.</h2>
+      <dl>
+        <div><dt>Brings in your invoices</dt><dd>From your accounting software, a spreadsheet, or a PDF you forward by email.</dd></div>
+        <div><dt>Keeps to your schedule</dt><dd>Before the due date, on the day and after. You set the days once, in English or Hindi.</dd></div>
+        <div><dt>Stops when they pay or reply</dt><dd>Nobody is reminded about a paid invoice or in the middle of a conversation.</dd></div>
+        <div><dt>Remembers who pays late</dt><dd>Each client’s history is there before you quote, so you know when to ask for an advance.</dd></div>
+        <div><dt>Reports for your accountant</dt><dd>What’s overdue and what came in each month, ready for GST filing.</dd></div>
+      </dl>
+    </section>
+
+    <section class="calc" aria-labelledby="calc-h">
+      <div>
+        <h2 id="calc-h">Work out what reaches you late.</h2>
+        <div class="slide"><label for="c-n">Invoices a month</label><output id="c-n-out" for="c-n"></output><input id="c-n" type="range" min="5" max="300" step="5" value="40" /></div>
+        <div class="slide"><label for="c-amt">Average invoice</label><output id="c-amt-out" for="c-amt"></output><input id="c-amt" type="range" min="5000" max="200000" step="5000" value="30000" /></div>
+        <div class="slide"><label for="c-late">Paid after the due date</label><output id="c-late-out" for="c-late"></output><input id="c-late" type="range" min="5" max="80" step="5" value="35" /></div>
+      </div>
+      <div class="calc-out">
+        <p class="big" id="c-result"></p>
+        <p>arrives late every month. If a quarter of it came a week sooner, you’d have <b id="c-sooner"></b> in your account earlier.</p>
+        <p class="note">This is arithmetic on your three numbers, not a promise.</p>
+      </div>
+    </section>
+
+    <section class="pricing" id="pricing" aria-labelledby="pricing-h">
+      <div class="words-head">
+        <h2 id="pricing-h">Pay by how many invoices you send.</h2>
+        <div class="pick" id="bill" role="group" aria-label="Billing period">
+          <button type="button" aria-pressed="true" data-bill="month">Monthly</button>
+          <button type="button" aria-pressed="false" data-bill="year">Yearly, 2 months free</button>
+        </div>
+      </div>
+      <div class="plans" id="plans"></div>
+      <p class="note">Prices exclude GST. Example pricing for a made-up product.</p>
+    </section>
+
+    <section class="faq" id="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">Questions</h2>
+      <div>
+        <details open><summary>Will my clients know it’s automated?</summary><p>Reminders go from your own WhatsApp Business number and email address, in the words you chose. If a client writes back, the reply comes to you.</p></details>
+        <details><summary>Does Duesy touch the money?</summary><p>No. Payments go straight from your client to your bank account by UPI. Duesy only sees that the invoice was paid.</p></details>
+        <details><summary>What if a client has already paid?</summary><p>Mark it paid in one tap, or let Duesy match the UPI payment. Either way the reminders stop.</p></details>
+        <details><summary>Can I try it before paying?</summary><p>Yes. Everyone on the waitlist gets the Starter plan free for the whole beta.</p></details>
+      </div>
+    </section>
+
+    <section class="last" id="join" aria-labelledby="join-h">
+      <h2 id="join-h">Let Duesy do the asking.</h2>
+      <form class="join" data-join>
+        <label class="sr" for="join-email">Work email</label>
+        <input id="join-email" name="email" type="email" placeholder="you@business.in" autocomplete="email" required />
+        <button class="btn" type="submit" disabled>Join the waitlist</button>
+        <p class="form-msg" role="status">We’ll write once, when your invite is ready.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Duesy is a made-up product, and so is every name on this page.</span>
+    <span>Designed and built by <a href="https://www.adityamer.dev">Aditya Mer</a>.</span>
+  </footer>
+  <noscript><p class="noscript">This demo needs JavaScript for the invoice list, the prices and the waitlist.</p></noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
