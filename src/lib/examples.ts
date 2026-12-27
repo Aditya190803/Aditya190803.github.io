@@ -41,11 +41,11 @@ export const examples: Example[] = [
     name: "Kosh",
     category: "Finance tools",
     service: "Web apps and internal tools",
-    hook: "Drop in a bank statement and see where the money went, without uploading it anywhere.",
-    summary: "Reads CSV and PDF statements from Indian banks in the browser, sorts every transaction and builds a spending dashboard.",
+    hook: "Add a bank statement and see where the month's money went, without uploading it anywhere.",
+    summary: "Reads CSV and PDF statements from Indian banks in the browser, sorts every payment and draws the month to scale.",
     demo: "/demos/kosh/index.html",
     year: "2026",
-    colors: { bg: "#2b2bd9", ink: "#ffffff", accent: "#ff7a59" },
+    colors: { bg: "#1b1f24", ink: "#ffffff", accent: "#ffc629" },
     forWho:
       "Fintech products, accountants and finance teams who need to turn messy statements into something readable, and anyone who wants a private look at their own spending.",
     problem: [
@@ -67,17 +67,17 @@ export const examples: Example[] = [
         body: "Merchant names come out of UPI, card, NEFT, ACH and bill-payment strings, and 14 categories are matched from the narration. Change one and every payment to that merchant follows.",
       },
       {
-        title: "Answer the questions people have",
-        body: "How much did I keep? Where did it go? What repeats every month? The dashboard opens on what was spent and the share of income kept, then the monthly chart, a category breakdown and recurring payments with their yearly cost.",
+        title: "Draw the month to scale",
+        body: "The page is one month's money cut into blocks, each sized by its amount. Black is fixed, grey is everyday and yellow is yours to keep. Press a block to see the payments inside it. Below sits what leaves every month, with its cost for a year.",
       },
     ],
     built: [
       "CSV and PDF statement readers, tested on a made-up six-month statement",
       "Merchant extraction and 14 spending categories",
-      "Money in, spent, invested and share of income kept",
-      "Monthly in and out chart, a category donut with a list you can tap to filter, and top merchants",
+      "The month drawn to scale: fixed costs, everyday spending and what was kept",
+      "Blocks you can press to see and correct the payments inside, and a switch between months",
       "Recurring payment finder with the yearly cost",
-      "Transactions grouped by day, searchable, with editable categories and CSV export",
+      "Search across every payment, CSV export, and light and dark themes",
     ],
     shows: [
       { value: "226", label: "sample transactions sorted in the browser" },
@@ -85,7 +85,7 @@ export const examples: Example[] = [
       { value: "0", label: "bytes of the statement sent anywhere" },
     ],
     adapt: "For your product I would add readers for each major bank's PDF layout, remember category fixes between visits, and connect it to your own data or accounting system.",
-    stack: ["JavaScript modules", "pdf.js", "CSV parsing", "HTML charts", "Node test runner"],
+    stack: ["JavaScript modules", "pdf.js", "CSV parsing", "Treemap layout", "Node test runner"],
   },
   {
     slug: "duesy",

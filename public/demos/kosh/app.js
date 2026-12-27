@@ -1,15 +1,18 @@
-import { CATEGORIES, parseCSV, parsePdfLines, recurring, summarise, toCSV } from "./analyse.js";
+import { CATEGORIES, parseCSV, parsePdfLines, recurring, toCSV } from "./analyse.js";
+import { labelOf, layout, monthOf } from "./layout.js";
 import { sampleCSV } from "./sample.js";
 
 const $ = (s) => document.querySelector(s);
 const inr = (n) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
-const short = (n) => n >= 1e5 ? `₹${(n / 1e5).toFixed(n >= 1e6 ? 0 : 1)}L` : n >= 1e3 ? `₹${Math.round(n / 1e3)}k` : `₹${Math.round(n)}`;
-const monthName = (ym, style = "short") => new Date(`${ym}-01T12:00:00`).toLocaleDateString("en-IN", { month: style, year: style === "long" ? "numeric" : undefined });
-const dayLabel = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-const COLORS = { Income: "#0e9f6e", "Food & dining": "#f2673a", Groceries: "#6aa84f", Transport: "#2f80ed", Shopping: "#9b51e0", "Bills & utilities": "#d99a00", Rent: "#4b5470", Subscriptions: "#e5397f", "EMI & loans": "#8d6e63", Investments: "#13a8a8", Health: "#ef5da8", Cash: "#8a8fa3", Transfers: "#9aa1b5", Other: "#a6acbd" };
+const monthName = (ym, year) => new Date(`${ym}-01T12:00:00`).toLocaleDateString("en-IN", { month: "long", ...(year && { year: "numeric" }) });
+const shortMonth = (ym) => new Date(`${ym}-01T12:00:00`).toLocaleDateString("en-IN", { month: "short" }).slice(0, 3);
+const day = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+const ordinal = (d) => `${d}${d % 10 === 1 && d !== 11 ? "st" : d % 10 === 2 && d !== 12 ? "nd" : d % 10 === 3 && d !== 13 ? "rd" : "th"}`;
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-let rows = [], readNote = "", gen = 0; // gen: only the latest file read may fill the dashboard
+let rows = [], months = [], ym = "", picked = null, showAll = false;
+let gen = 0; // only the latest file read may fill the page
 
 /* Loading a statement */
 async function readFile(file) {
@@ -24,13 +27,13 @@ async function readFile(file) {
       const r = parsePdfLines(lines);
       if (!r.rows.length) throw new Error("No transactions found in that PDF. If it's a scanned image, try the CSV export from your bank instead.");
       const notes = [r.skipped && `skipped ${r.skipped} lines that didn't look like transactions`, r.guessed && `guessed whether ${r.guessed} ${r.guessed === 1 ? "amount was" : "amounts were"} money in or out, so check ${r.guessed === 1 ? "it" : "them"}`].filter(Boolean);
-      load(r.rows, `Read ${r.rows.length} transactions from ${file.name}${notes.length ? `; ${notes.join(", and ")}` : ""}.`);
+      load(r.rows, `Read ${plural(r.rows.length, "payment")} from ${file.name}${notes.length ? `; ${notes.join(", and ")}` : ""}.`);
     } else {
       const text = await file.text();
       if (mine !== gen) return;
       const r = parseCSV(text);
       if (!r.rows.length) throw new Error(r.error ?? "No transactions found in that file.");
-      load(r.rows, `Read ${r.rows.length} transactions from ${file.name}${r.skipped ? `, skipped ${r.skipped} rows` : ""}.`);
+      load(r.rows, `Read ${plural(r.rows.length, "payment")} from ${file.name}${r.skipped ? `, skipped ${plural(r.skipped, "row")}` : ""}.`);
     }
   } catch (err) {
     if (mine === gen) status(err.message || "Couldn't read that file.", true);
@@ -70,141 +73,178 @@ async function textLines(doc, mine) {
   return lines;
 }
 
-function status(text, bad = false) { const s = $("#status"); s.textContent = text; s.classList.toggle("bad", bad); }
+function status(text, bad = false) {
+  const s = $("#status"); s.textContent = text; s.classList.toggle("bad", bad);
+  const busy = Boolean(text) && !bad;
+  $("#map").setAttribute("aria-busy", String(busy)); $("#choose").disabled = busy;
+}
 
-function load(list, note) {
-  rows = list; readNote = note;
+function load(list, note, own = true) {
+  rows = list; picked = null; showAll = false;
+  months = [...new Set(rows.map((r) => r.date.slice(0, 7)))].sort();
+  ym = months.at(-1);
+  status("");
+  $("#source").textContent = note;
   $("#q").value = "";
-  $("#intro").hidden = true; $("#dash").hidden = false; $("#top-actions").hidden = false;
-  const cf = $("#cat-filter"); cf.length = 1;
-  CATEGORIES.forEach((c) => cf.append(new Option(c, c)));
+  $("#cat-filter").value = "";
+  $("#choose").textContent = own ? "Add another statement" : "Add a statement";
+  $("#export").hidden = !own;
+  $("#sample").hidden = own;
   render();
-  $("#dash").scrollIntoView({ block: "start" });
 }
 
-const color = (cat) => COLORS[cat] ?? COLORS.Other;
-const avatar = (name, cat) => { const a = el("span", "av", (name.match(/[A-Za-z0-9]/)?.[0] ?? "?").toUpperCase()); a.style.setProperty("--c", color(cat)); a.setAttribute("aria-hidden", "true"); return a; };
+/* The month, drawn to scale */
+const blocks = new Map(); // kept between draws, so blocks slide to their new size
 
-/* Dashboard */
 function render() {
-  const s = summarise(rows), rec = recurring(rows);
-  const first = rows.reduce((m, r) => (r.date < m ? r.date : m), "9999"), last = rows.reduce((m, r) => (r.date > m ? r.date : m), "0000");
-  $("#period").textContent = `${dayLabel(first)} ${first.slice(0, 4)} to ${dayLabel(last)} ${last.slice(0, 4)} · ${s.months.length} months`;
-  const top = s.categories.find((c) => !["Transfers", "Investments"].includes(c.name));
-  $("#headline").textContent = s.savingsRate != null ? `You kept ${s.savingsRate}% of what you earned. ${top ? `${top.name} took the most.` : ""}` : `You spent ${inr(s.spend)}.`;
-  $("#read-note").textContent = readNote;
-
-  $("#spent").textContent = inr(s.spend);
-  $("#spent-sub").textContent = `About ${inr(s.spend / Math.max(1, s.months.length))} a month`;
-  $("#kept").textContent = s.savingsRate != null ? `${s.savingsRate}%` : "–";
-  const kept = Math.max(0, Math.min(100, s.savingsRate ?? 0));
-  $("#kept-ring").style.strokeDashoffset = String(314.16 * (1 - kept / 100));
-
-  const yearly = rec.reduce((t, r) => t + r.yearly, 0);
-  const kpis = [["Money in", inr(s.inflow), s.income ? `${inr(s.income)} of it income` : ""], ["Invested", inr(s.invested), "SIPs, stocks and deposits"], ["Recurring", `${inr(yearly)}`, "a year, across " + rec.length + " payments"]];
-  $("#kpis").replaceChildren(...kpis.map(([k, v, sub]) => { const d = el("div"); const dd = el("dd", null, v); dd.append(el("small", null, sub)); d.append(el("dt", null, k), dd); return d; }));
-
-  drawChart(s.months);
-  drawDonut(s.categories.filter((c) => !["Transfers", "Investments"].includes(c.name)));
-
-  $("#rec-sum").textContent = rec.length ? `${rec.length} found, about ${inr(yearly)} a year.` : "No repeating payments found.";
-  $("#recurring").replaceChildren(...rec.map((r) => line(r.name, r.category, `${inr(r.amount)}/mo`, `Around the ${ordinal(r.day)} · ${r.months} months`)));
-  $("#merchants").replaceChildren(...s.merchants.map((m) => line(m.name, rows.find((r) => r.merchant === m.name)?.category, inr(m.total), `${m.count} payment${m.count > 1 ? "s" : ""}`)));
-  drawTable();
-}
-const ordinal = (d) => `${d}${d % 10 === 1 && d !== 11 ? "st" : d % 10 === 2 && d !== 12 ? "nd" : d % 10 === 3 && d !== 13 ? "rd" : "th"}`;
-function line(name, cat, value, sub) { const li = el("li"); const a = el("div"); a.append(el("b", null, name), el("small", null, sub)); li.append(avatar(name, cat), a, el("span", "v", value)); return li; }
-
-function drawChart(months) {
-  const box = $("#chart");
-  const max = Math.max(...months.flatMap((m) => [m.in, m.out]), 1);
-  box.replaceChildren(...months.map((m) => {
-    const col = el("div", "col");
-    col.setAttribute("aria-label", `${monthName(m.month, "long")}: in ${inr(m.in)}, out ${inr(m.out)}`);
-    col.setAttribute("role", "img");
-    const pair = el("div", "pair");
-    const i = el("span", "b in"), o = el("span", "b out");
-    i.style.height = `${(m.in / max) * 100}%`; o.style.height = `${(m.out / max) * 100}%`;
-    i.dataset.v = short(m.in); o.dataset.v = short(m.out);
-    pair.append(i, o);
-    col.append(pair, el("span", "m", monthName(m.month)));
-    return col;
+  const several = new Set(months.map((m) => m.slice(0, 4))).size > 1;
+  $("#months").replaceChildren(...(months.length > 1 ? months : []).map((m) => {
+    const b = el("button", null, several ? `${shortMonth(m)} ${m.slice(2, 4)}` : shortMonth(m)); b.type = "button";
+    b.setAttribute("aria-label", monthName(m, true));
+    b.setAttribute("aria-pressed", String(m === ym));
+    b.addEventListener("click", () => { ym = m; showAll = false; render(); $("#months [aria-pressed=true]")?.focus({ preventScroll: true }); });
+    return b;
   }));
+  const on = $("#months [aria-pressed=true]");
+  if (on) $("#months").scrollLeft = on.offsetLeft - $("#months").clientWidth + on.offsetWidth;
+  drawMap(); drawRecurring(); drawAll();
 }
 
-/** Spending by category: a donut of the biggest six, the rest grouped, and a list you can tap to filter. */
-function drawDonut(cats) {
-  const total = cats.reduce((t, c) => t + c.total, 0), denom = total || 1;
-  const NS = "http://www.w3.org/2000/svg", C = 2 * Math.PI * 46;
-  const main = cats.slice(0, 6), rest = cats.slice(6).reduce((t, c) => t + c.total, 0);
-  const parts = rest ? [...main, { name: "Everything else", total: rest, rest: true }] : main;
-  const svg = $("#donut"); svg.replaceChildren();
-  svg.setAttribute("aria-label", `Spending by category: ${parts.map((p) => `${p.name} ${Math.round((p.total / denom) * 100)}%`).join(", ")}`);
-  let at = 0;
-  for (const p of parts) {
-    const len = (p.total / denom) * C, c = document.createElementNS(NS, "circle");
-    Object.entries({ cx: 60, cy: 60, r: 46 }).forEach(([k, v]) => c.setAttribute(k, v));
-    c.setAttribute("stroke", p.rest ? "var(--line)" : color(p.name));
-    c.setAttribute("stroke-dasharray", `${Math.max(0, len - 1.5)} ${C}`);
-    c.setAttribute("stroke-dashoffset", String(-at));
-    svg.append(c); at += len;
+function drawMap() {
+  const box = $("#map"), W = box.clientWidth, H = box.clientHeight;
+  if (!rows.length || !W || !H) return;
+  const month = monthOf(rows, ym), groups = layout(month, W, H), stacked = W < 700;
+  $("#month-h").textContent = month.short
+    ? `${monthName(ym)}: ${inr(month.came)} came in, ${inr(month.went)} went out`
+    : `${monthName(ym)}: ${inr(month.came)} came in`;
+
+  const all = groups.flatMap((g) => g.blocks.map((b) => ({ ...b, group: g.id })));
+  // Keep the same block picked when the month changes; otherwise open on the biggest everyday one.
+  const keep = picked && all.find((b) => b.id === picked.id || b.cats.some((c) => picked.cats.includes(c)));
+  picked = keep || all.find((b) => b.group === "day") || all[0] || null;
+
+  const seen = new Set();
+  for (const b of all) {
+    seen.add(b.id);
+    let n = blocks.get(b.id);
+    if (!n) {
+      n = el("button"); n.type = "button"; n.append(el("span"), el("b"));
+      n.addEventListener("click", () => { picked = n.data; showAll = false; mark(); drawDetail(); });
+      blocks.set(b.id, n);
+    }
+    n.data = b;
+    const w = Math.max(0, b.w - (b.x + b.w > W - 1 ? 0 : 3)), h = Math.max(0, b.h - (b.y + b.h > H - 1 ? 0 : 3));
+    const amount = inr(b.value), side = stacked ? 24 : 56, large = !stacked ? w > 260 && h > 240 : w > 170 && h > 110;
+    const size = Math.floor(Math.min((w - side) / (amount.length * 0.58), h * (large ? 0.24 : 0.3), large ? (stacked ? 38 : 68) : stacked ? 17 : 24));
+    const small = w < 150 || h < 76, one = h < 50 && h >= 20 && w > 130;
+    const none = !one && (w < 62 || h < 46);
+    n.className = `block ${b.group}${large ? " lg" : small ? (w < 150 ? " xs" : " sm") : ""}${one ? " one" : ""}${none ? " none" : ""}`;
+    n.style.cssText = `left:${b.x}px;top:${b.y}px;width:${w}px;height:${h}px`;
+    n.children[0].textContent = w < 110 ? b.brief : b.name;
+    n.children[1].textContent = amount;
+    n.children[1].style.fontSize = `${Math.max(13, one ? Math.min(size, 15) : size)}px`;
+    n.title = none ? `${b.name}, ${amount}` : "";
+    n.setAttribute("aria-label", `${b.name}, ${amount}. Show what is inside`);
+    box.append(n);
   }
-  $("#donut-total").textContent = short(total);
-  $("#cats").replaceChildren(...cats.map((c) => {
-    const li = el("li"); const b = el("button", "cat"); b.type = "button";
-    b.setAttribute("aria-label", `${c.name}, ${inr(c.total)}. Show these transactions`);
-    const dot = el("i"); dot.style.setProperty("--c", color(c.name));
-    b.append(dot, el("span", "name", c.name), el("span", "pct", `${Math.round((c.total / denom) * 100)}%`), el("span", "amt", inr(c.total)));
-    b.addEventListener("click", () => { $("#cat-filter").value = c.name; drawTable(); $(".tx").scrollIntoView({ behavior: "smooth" }); });
-    li.append(b); return li;
-  }));
-}
+  for (const [id, n] of blocks) if (!seen.has(id)) { n.remove(); blocks.delete(id); }
 
-/** Transactions grouped by day, newest first; each category can be changed in place. */
-function drawTable() {
-  const q = $("#q").value.trim().toLowerCase(), cat = $("#cat-filter").value;
-  const list = rows.filter((r) => (!cat || r.category === cat) && (!q || `${r.merchant} ${r.narration}`.toLowerCase().includes(q))).sort((a, b) => b.date.localeCompare(a.date));
-  const shown = list.slice(0, 200);
-  const days = new Map();
-  for (const r of shown) { if (!days.has(r.date)) days.set(r.date, []); days.get(r.date).push(r); }
-  $("#rows").replaceChildren(...[...days.entries()].map(([date, items]) => {
-    const day = el("li", "day");
-    const net = items.reduce((t, r) => t + r.credit - r.debit, 0);
-    const h = el("h4"); h.append(el("span", null, new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })), el("span", null, `${net >= 0 ? "+" : "−"}${inr(Math.abs(net))}`));
-    const ul = el("ul");
-    ul.append(...items.map((r) => {
-      const li = el("li", "tr");
-      const who = el("div", "who"); who.append(el("b", null, r.merchant), el("small", null, r.narration));
-      const sel = el("select", "cat-pick"); sel.setAttribute("aria-label", `Category for ${r.merchant} on ${dayLabel(r.date)}`);
-      CATEGORIES.forEach((x) => sel.append(new Option(x, x))); sel.value = r.category;
-      sel.style.setProperty("--c", color(r.category));
-      sel.addEventListener("change", () => {
-        // Re-sort every transaction from this merchant, which is what people expect.
-        const from = r.category;
-        rows.forEach((x) => { if (x.merchant === r.merchant && x.category === from) x.category = sel.value; });
-        render();
-      });
-      who.append(sel);
-      li.append(avatar(r.merchant, r.category), who, el("span", `amt${r.credit ? " credit" : ""}`, r.credit ? `+${inr(r.credit)}` : inr(r.debit)));
+  // Names sit above their columns while they fit; otherwise they become a small key.
+  const keys = $("#keys"), wrap = stacked || groups.some((g) => g.w < 215);
+  keys.classList.toggle("wrap", wrap);
+  keys.replaceChildren(...groups.map((g) => { const li = el("li"); li.append(el("i", g.id), `${g.name}, ${inr(g.total)}`); if (!wrap) li.style.left = `${g.x}px`; return li; }));
+  mark(); drawDetail();
+}
+const mark = () => blocks.forEach((n) => n.setAttribute("aria-pressed", String(n.data.id === picked?.id)));
+
+/* What is inside the picked block */
+function mover(r) {
+  const s = el("select", "move"); s.setAttribute("aria-label", `Category for ${r.merchant} on ${day(r.date)}`);
+  CATEGORIES.forEach((c) => s.append(new Option(labelOf(c), c, c === r.category, c === r.category)));
+  s.addEventListener("change", () => {
+    // Every payment to that merchant follows, which is what people expect.
+    const from = r.category;
+    rows.forEach((x) => { if (x.merchant === r.merchant && x.category === from) x.category = s.value; });
+    render();
+  });
+  return s;
+}
+function payment(r, full) {
+  const li = el("li"), who = el("div", "who", r.merchant);
+  if (full) who.append(el("small", null, r.narration));
+  who.append(el("br"), mover(r));
+  li.append(el("span", "date", day(r.date)), who, el("span", "amt", r.credit ? `+${inr(r.credit)}` : inr(r.debit)));
+  return li;
+}
+function drawDetail() {
+  const h = $("#detail-h"), sub = $("#detail-sub"), out = $("#detail-rows");
+  $("#detail .more")?.remove();
+  if (!picked) { h.textContent = "Nothing in this month"; sub.textContent = ""; out.replaceChildren(); return; }
+  if (picked.id === "left") {
+    h.textContent = "Left over, month by month";
+    sub.textContent = "What came in, less everything that went out.";
+    out.replaceChildren(...[...months].reverse().map((m) => {
+      const x = monthOf(rows, m), li = el("li");
+      li.append(el("span", "date", shortMonth(m)), el("span", "who", x.short ? "Spent more than came in" : `${inr(x.went)} of ${inr(x.came)} went out`), el("span", "amt", x.short ? `−${inr(x.short)}` : inr(x.came - x.went)));
       return li;
     }));
-    day.append(h, ul); return day;
-  }));
-  $("#tx-count").textContent = `${list.length} transaction${list.length === 1 ? "" : "s"}${list.length > shown.length ? `, showing the newest ${shown.length}` : ""}. Changing a category changes it for every payment to that merchant.`;
+    return;
+  }
+  const list = rows.filter((r) => r.debit > 0 && r.date.startsWith(ym) && picked.cats.includes(r.category)).sort((a, b) => b.date.localeCompare(a.date));
+  h.textContent = `${picked.name}, ${plural(list.length, "payment")}`;
+  sub.textContent = "Press any block to see what is inside it.";
+  out.replaceChildren(...(showAll ? list : list.slice(0, 6)).map((r) => payment(r)));
+  if (!showAll && list.length > 6) {
+    const b = el("button", "more", `Show all ${list.length}`); b.type = "button";
+    b.addEventListener("click", () => { showAll = true; drawDetail(); $("#detail-rows li:nth-child(7) select")?.focus(); });
+    out.after(b);
+  }
+}
+
+function drawRecurring() {
+  const rec = recurring(rows);
+  $("#rec-sub").textContent = rec.length ? "Found by matching the same payee and amount." : "";
+  $("#recurring").replaceChildren(...(rec.length ? rec.map((r) => {
+    const li = el("li"); li.append(el("span", "who", r.category === "Rent" ? "Rent" : r.name), el("small", null, `on the ${ordinal(r.day)}`), el("span", "amt", `${inr(r.yearly)} a year`)); return li;
+  }) : [el("li", "empty", months.length < 3 ? "Add a statement of three months or more to find these." : "No payment repeats at the same amount.")]));
+}
+
+/* Every payment, with search */
+function drawAll() {
+  $("#all-n").textContent = String(rows.length);
+  if (!$("#all").open) return;
+  const q = $("#q").value.trim().toLowerCase(), cat = $("#cat-filter").value;
+  const list = rows.filter((r) => (!cat || r.category === cat) && (!q || `${r.merchant} ${r.narration}`.toLowerCase().includes(q))).sort((a, b) => b.date.localeCompare(a.date));
+  $("#all-rows").replaceChildren(...(list.length ? list.slice(0, 200).map((r) => payment(r, true)) : [el("li", "empty", "No payment matches that.")]));
+  $("#all-count").textContent = `${plural(list.length, "payment")}${list.length > 200 ? ", showing the newest 200" : ""}. Changing a category changes it for every payment to that merchant.`;
 }
 
 /* Wiring */
-const drop = $("#drop"), file = $("#file");
+CATEGORIES.forEach((c) => $("#cat-filter").append(new Option(labelOf(c), c)));
+const file = $("#file"), dropping = $("#dropping");
+const showSample = () => { gen++; const r = parseCSV(sampleCSV()); load(r.rows, `Sample statement, ${r.rows.length} payments, all made up.`, false); };
 $("#choose").addEventListener("click", () => file.click());
-file.addEventListener("change", () => file.files[0] && readFile(file.files[0]));
-["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
-["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
-drop.addEventListener("drop", (e) => { const f = e.dataTransfer?.files?.[0]; if (f) readFile(f); });
-$("#sample").addEventListener("click", () => { gen++; const r = parseCSV(sampleCSV()); load(r.rows, `Showing a made-up sample statement, ${r.rows.length} transactions.`); });
-$("#q").addEventListener("input", drawTable);
-$("#cat-filter").addEventListener("change", drawTable);
-$("#reset").addEventListener("click", () => { gen++; rows = []; file.value = ""; status(""); $("#dash").hidden = true; $("#intro").hidden = false; $("#top-actions").hidden = true; window.scrollTo(0, 0); });
+file.addEventListener("change", () => { if (file.files[0]) readFile(file.files[0]); file.value = ""; });
+$("#sample").addEventListener("click", () => { showSample(); $("#month").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+// A statement can be dropped anywhere on the page.
+let over = 0;
+const hasFile = (e) => [...(e.dataTransfer?.types ?? [])].includes("Files");
+addEventListener("dragenter", (e) => { if (hasFile(e)) { over++; dropping.hidden = false; } });
+addEventListener("dragover", (e) => { if (hasFile(e)) e.preventDefault(); });
+addEventListener("dragleave", (e) => { if (hasFile(e) && --over <= 0) { over = 0; dropping.hidden = true; } });
+addEventListener("drop", (e) => { if (!hasFile(e)) return; e.preventDefault(); over = 0; dropping.hidden = true; const f = e.dataTransfer.files[0]; if (f) readFile(f); });
+$("#q").addEventListener("input", drawAll);
+$("#cat-filter").addEventListener("change", drawAll);
+$("#all").addEventListener("toggle", drawAll);
 $("#export").addEventListener("click", () => {
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([toCSV(rows)], { type: "text/csv" })), download: "kosh-transactions.csv" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([toCSV(rows)], { type: "text/csv" })), download: "kosh-payments.csv" });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
+$("#theme").addEventListener("click", () => {
+  const root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("kosh-theme", root.dataset.theme); } catch {}
+});
+let width = 0;
+new ResizeObserver(() => { const w = $("#map").clientWidth; if (w !== width) { width = w; drawMap(); } }).observe($("#map"));
+showSample();
