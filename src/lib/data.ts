@@ -533,6 +533,53 @@ export const projects: Project[] = [
     },
   },
   {
+    slug: "pinwise",
+    title: "Pinwise",
+    category: "Web apps",
+    year: "2026",
+    description:
+      "Type an Indian pincode and see which ride, food, grocery and home-service apps reach it, with how each answer was checked.",
+    short: "See which apps work at any Indian pincode, and how each answer was checked.",
+    technologies: ["Next.js", "TypeScript", "OpenStreetMap", "Open-Meteo"],
+    features: [
+      "Search by pincode, by area or city, or from your location",
+      "Says whether each answer is for the pincode, the city or the whole country",
+      "Reports from people on whether an app works for them",
+      "Results you can share as a link",
+    ],
+    image: "/projects/pinwise.webp",
+    imageAlt: "Pinwise website: What works at your pin?",
+    demo: "https://pinwise.adityamer.dev",
+    detail: {
+      seoTitle: "Pinwise, which apps work at your pincode",
+      why: "When you move to a new city in India, you find out which apps work there by installing them one at a time. Pinwise puts that in one search.",
+      parts: [
+        {
+          title: "Six digits, one answer",
+          body: "Type a pincode and see rides, food delivery, quick commerce and home services on one page. You can also search by area or city, or use your location.",
+        },
+        {
+          title: "How sure each answer is",
+          body: "Food and quick-commerce apps are matched to pincode points where they are known to deliver. Apps that publish a city list are matched to that list. The rest are marked as working somewhere in the country, and never counted as a match.",
+        },
+        {
+          title: "Reports fill the gaps",
+          body: "Anyone can say whether an app works for them, add a short note, or suggest one that is missing. There is no account to make.",
+        },
+      ],
+      built:
+        "A Next.js app that places a search with India Post's pincode data, Open-Meteo and OpenStreetMap, then checks it against public coverage lists. Every entry points to a public source.",
+      status: "Live and free to use.",
+      shot: {
+        src: "/projects/pinwise-results.webp",
+        alt: "Pinwise results for Fort, Mumbai 400001, with 12 of 16 apps matched",
+        width: 1600,
+        height: 1000,
+        caption: "Results for 400001, on 27 December 2026.",
+      },
+    },
+  },
+  {
     slug: "ats",
     title: "Application Tracking System",
     category: "Web apps",
@@ -644,6 +691,8 @@ export const projects: Project[] = [
       "Joins wrapped rows and handles multi-page tables",
       "Cleans dates and amounts, including Indian formats",
     ],
+    image: "/projects/pdfrows.webp",
+    imageAlt: "pdfrows web app showing rows read from a made-up bank statement",
     github: "https://github.com/Aditya190803/pdfrows",
   },
   {
@@ -764,7 +813,7 @@ export const projects: Project[] = [
       "GitHub pull request comments and JSON output",
     ],
     image: "/projects/ai-review.webp",
-    imageAlt: "AI Code Review website with an install command and a terminal",
+    imageAlt: "AI Code Review website: Find it before you commit",
     demo: "https://ai-review.adityamer.dev",
     github: "https://github.com/Aditya190803/ai-code-review",
   },
