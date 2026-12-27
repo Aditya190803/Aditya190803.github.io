@@ -12,10 +12,10 @@
   --open:url(assets/shop/open-day-wide.webp);--last:url(assets/shop/last-day-wide.webp);--closed:url(assets/shop/closed-day-wide.webp)}
 @media (max-width:699px){:root{--open:url(assets/shop/open-day-tall.webp);--last:url(assets/shop/last-day-tall.webp);--closed:url(assets/shop/closed-day-tall.webp)}}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1b0a0f;--card:#2a1218;--ink:#fdebe3;--muted:#d0a69e;--line:#4a2630;--field:#96686a;--btn:#ffc85a;--btn-t:#2b0710;--btn-h:#ffd98c;--bad:#ff9f86;
-  --wall:#d69784;--wall-t:#33060f;--board:#430a17;--board-l:#6b2636;
+  --wall:#d1957d;--wall-t:#1b0a0f;--board:#430a17;--board-l:#6b2636;
   --open:url(assets/shop/open-night-wide.webp);--last:url(assets/shop/last-night-wide.webp);--closed:url(assets/shop/closed-night-wide.webp)}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#1b0a0f;--card:#2a1218;--ink:#fdebe3;--muted:#d0a69e;--line:#4a2630;--field:#96686a;--btn:#ffc85a;--btn-t:#2b0710;--btn-h:#ffd98c;--bad:#ff9f86;
-  --wall:#d69784;--wall-t:#33060f;--board:#430a17;--board-l:#6b2636;
+  --wall:#d1957d;--wall-t:#1b0a0f;--board:#430a17;--board-l:#6b2636;
   --open:url(assets/shop/open-night-wide.webp);--last:url(assets/shop/last-night-wide.webp);--closed:url(assets/shop/closed-night-wide.webp)}
 @media (max-width:699px) and (prefers-color-scheme:dark){:root:not([data-theme=light]){--open:url(assets/shop/open-night-tall.webp);--last:url(assets/shop/last-night-tall.webp);--closed:url(assets/shop/closed-night-tall.webp)}}
 @media (max-width:699px){:root[data-theme=dark]{--open:url(assets/shop/open-night-tall.webp);--last:url(assets/shop/last-night-tall.webp);--closed:url(assets/shop/closed-night-tall.webp)}}
@@ -115,6 +115,8 @@ td{text-align:right;font-variant-numeric:tabular-nums}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;padding:26px var(--pad);border-top:1px solid var(--line);color:var(--muted);font-size:15px}
 .noscript{padding:24px var(--pad);font-weight:600}
 
+/* Where the wall above the signboard is tall enough, the links sit on it. */
+@media (min-width:1200px),(max-width:699px){.top{position:absolute;left:0;right:0;z-index:1;background:none}}
 @media (max-width:999px){
   .board,.events ol{grid-template-columns:1fr}
   .events li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px}.events time{grid-row:1/3;margin:0}

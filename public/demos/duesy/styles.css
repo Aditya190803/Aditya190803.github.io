@@ -55,7 +55,7 @@ b{font-weight:600}
 
 /* The desk fills the first screen. The phone's screen is real HTML, laid exactly over the phone in the picture. */
 .hero{position:relative;overflow:hidden;height:min(54.166vw,100vh - 180px);min-height:520px;background:var(--desk);color:var(--desk-t)}
-.desk{position:absolute;left:0;right:0;top:50%;aspect-ratio:2400/1300;transform:translateY(-50%)}
+.desk{background:var(--desk);position:absolute;left:0;right:0;top:50%;aspect-ratio:2400/1300;transform:translateY(-50%)}
 .shot{position:absolute;inset:0;background:var(--desk-due) center/100% 100% no-repeat;transition:background-image .35s}
 .hero[data-state=sent] .shot{background-image:var(--desk-sent)}
 .hero[data-state=paid] .shot{background-image:var(--desk-paid)}
