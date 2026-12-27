@@ -691,6 +691,8 @@ export const projects: Project[] = [
       "Joins wrapped rows and handles multi-page tables",
       "Cleans dates and amounts, including Indian formats",
     ],
+    image: "/projects/pdfrows.webp",
+    imageAlt: "pdfrows web app showing rows read from a made-up bank statement",
     github: "https://github.com/Aditya190803/pdfrows",
   },
   {
