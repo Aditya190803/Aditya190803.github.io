@@ -69,11 +69,12 @@ function setupShop(site) {
     if (!later) at.value = now.minutes;
     const minutes = later ? Number(at.value) : now.minutes;
     const s = shopSign(site.hours, { ...now, minutes });
-    if ($("#sign").textContent !== s.text) $("#sign").textContent = s.text;
+    const words = s.text.replace(/ (?=[ap]m\b)/, "\u00a0"); // keep "8 am" on one line
+    if ($("#sign").textContent !== words) $("#sign").textContent = words;
     $("#shop").dataset.state = s.state;
-    const words = { open: "we’re open", last: "it’s our last hour", closed: "we’re closed" }[s.state];
-    $("#at-text").textContent = later ? `At ${clock(minutes)} today ${words}` : `It’s ${clock(minutes)} in Mumbai. Slide to check another time.`;
-    at.setAttribute("aria-valuetext", `${clock(minutes)}, ${words}`);
+    const status = { open: "we’re open", last: "it’s our last hour", closed: "we’re closed" }[s.state];
+    $("#at-text").textContent = later ? `At ${clock(minutes)} today ${status}` : `It’s ${clock(minutes)} in Mumbai. Slide to check another time.`;
+    at.setAttribute("aria-valuetext", `${clock(minutes)}, ${status}`);
     back.hidden = !later;
     document.querySelectorAll("#hours tr").forEach((tr) => tr.classList.toggle("today", tr.dataset.day === now.day));
   }
