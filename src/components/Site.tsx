@@ -72,6 +72,7 @@ export function Footer() {
         <Link href="/#work">Work</Link>
         <Link href="/examples">Examples</Link>
         <Link href="/projects">Projects</Link>
+        <Link href="/services">Services</Link>
         <Link href="/blog">Blog</Link>
         <Link href="/research">Research</Link>
         <Link href="/resume">Résumé</Link>
@@ -83,7 +84,9 @@ export function Footer() {
         </a>
         <Link href="/privacy">Privacy</Link>
       </nav>
-      <span className="mono faint">© {new Date().getFullYear()} {profile.name}</span>
+      <span className="mono faint">
+        © {new Date().getFullYear()} {profile.name}
+      </span>
     </footer>
   );
 }

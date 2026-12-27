@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowIcon } from "@/components/icons";
+import { JsonLd } from "@/components/JsonLd";
 import { Field } from "@/components/ScrollFx";
 import { delay } from "@/components/Site";
 import { formatDate, getPost, getPosts } from "@/lib/blog";
 import { profile } from "@/lib/data";
+import { breadcrumbLd, pageMeta } from "@/lib/seo";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => getPosts().map((p) => ({ slug: p.slug }));
@@ -15,11 +17,21 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = getPost((await params).slug);
   if (!p) return {};
+  const path = `/blog/${p.slug}`;
   return {
-    title: p.title,
-    description: p.summary,
-    alternates: { canonical: `/blog/${p.slug}` },
-    openGraph: { title: p.title, description: p.summary, type: "article", publishedTime: p.date, authors: [profile.name], tags: p.tags },
+    ...pageMeta({ title: p.title, description: p.summary, path }),
+    openGraph: {
+      title: p.title,
+      description: p.summary,
+      url: path,
+      siteName: profile.name,
+      locale: "en_IN",
+      type: "article",
+      publishedTime: p.date,
+      authors: [profile.name],
+      tags: p.tags,
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: p.title }],
+    },
   };
 }
 
@@ -27,7 +39,6 @@ export default async function PostPage({ params }: Props) {
   const p = getPost((await params).slug);
   if (!p) notFound();
   const ld = {
-    "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: p.title,
     description: p.summary,
@@ -38,7 +49,12 @@ export default async function PostPage({ params }: Props) {
   };
   return (
     <article className="post">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <JsonLd
+        graph={[
+          ld,
+          breadcrumbLd({ name: "Blog", path: "/blog" }, { name: p.title, path: `/blog/${p.slug}` }),
+        ]}
+      />
       <header className="page-head">
         <Field />
         <Link className="crumb mono rv" href="/blog">

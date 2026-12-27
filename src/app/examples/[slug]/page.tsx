@@ -3,10 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DemoFrame } from "@/components/DemoFrame";
 import { ArrowIcon, GitHubIcon, OutIcon } from "@/components/icons";
+import { JsonLd } from "@/components/JsonLd";
 import { Field } from "@/components/ScrollFx";
 import { Rule, delay } from "@/components/Site";
 import { profile } from "@/lib/data";
 import { EXAMPLE_NOTE, exampleBySlug, examples } from "@/lib/examples";
+import { breadcrumbLd, pageMeta } from "@/lib/seo";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => examples.map((e) => ({ slug: e.slug }));
@@ -16,12 +18,11 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const e = exampleBySlug((await params).slug);
   if (!e) return {};
-  return {
+  return pageMeta({
     title: `${e.kind}: ${e.name} (example)`,
     description: `${e.hook} A working example by ${profile.name}.`,
-    alternates: { canonical: `/examples/${e.slug}` },
-    openGraph: { title: `${e.kind}, an example by ${profile.name}`, description: e.summary, type: "article" },
-  };
+    path: `/examples/${e.slug}`,
+  });
 }
 
 const ext = { target: "_blank", rel: "noopener" } as const;
@@ -33,6 +34,14 @@ export default async function ExamplePage({ params }: Props) {
 
   return (
     <article className="cs-page">
+      <JsonLd
+        graph={[
+          breadcrumbLd(
+            { name: "Examples", path: "/examples" },
+            { name: e.kind, path: `/examples/${e.slug}` },
+          ),
+        ]}
+      />
       <section className="page-head">
         <Field />
         <Link className="crumb mono rv" href="/examples">

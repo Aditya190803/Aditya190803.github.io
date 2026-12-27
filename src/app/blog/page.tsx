@@ -1,12 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowIcon } from "@/components/icons";
+import { JsonLd } from "@/components/JsonLd";
 import { PageHead } from "@/components/PageHead";
 import { formatDate, getPosts } from "@/lib/blog";
+import { breadcrumbLd, pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+const meta = pageMeta({
   title: "Blog",
   description: "Writing by Aditya Mer on running freelance projects and building websites, stores and tools for small businesses.",
+  path: "/blog",
+});
+export const metadata = {
+  ...meta,
   alternates: { canonical: "/blog", types: { "application/rss+xml": "/blog/rss.xml" } },
 };
 
@@ -14,6 +19,7 @@ export default function BlogPage() {
   const posts = getPosts();
   return (
     <>
+      <JsonLd graph={[breadcrumbLd({ name: "Blog", path: "/blog" })]} />
       <PageHead title="Blog">
         Notes on how I run projects and what I learn building for small businesses.{" "}
         <a className="cue" href="/blog/rss.xml">
