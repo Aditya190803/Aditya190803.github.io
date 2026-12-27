@@ -508,6 +508,7 @@ export const projects: Project[] = [
     ],
     image: "/projects/khata.webp",
     imageAlt: "Khata overview with money to receive, to pay and in the bank, using sample data",
+    demo: "https://khata.adityamer.dev",
     github: "https://github.com/Aditya190803/khata-tally-dashboard",
     detail: {
       seoTitle: "Khata, a payments dashboard for TallyPrime",
