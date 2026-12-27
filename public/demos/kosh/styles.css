@@ -69,14 +69,14 @@ h1{font-size:clamp(47px,7.2vw,104px);letter-spacing:-.045em;line-height:1;max-wi
 .keys.wrap i{display:inline-block}
 .map{position:relative;height:clamp(440px,39vw,600px);overflow:hidden;transition:opacity .2s}
 .map[aria-busy=true]{opacity:.35}
-.block{position:absolute;display:block;margin:0;padding:20px var(--pad);border:0;border-radius:0;overflow:hidden;text-align:left;cursor:pointer;line-height:1.1;transition:left .35s,top .35s,width .35s,height .35s}
+.block{position:absolute;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;margin:0;padding:20px var(--pad);border:0;border-radius:0;overflow:hidden;text-align:left;cursor:pointer;line-height:1.1;transition:left .35s,top .35s,width .35s,height .35s}
 .block.sm{padding:12px var(--pad)}
 .block.xs{padding:7px 9px}
-.block span{display:block;white-space:normal;font-weight:600;font-size:15px;line-height:1.25;overflow-wrap:break-word}
+.block span{display:block;max-width:100%;white-space:normal;font-weight:600;font-size:15px;line-height:1.25;overflow-wrap:break-word}
 .block b{display:block;margin-top:2px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
 .block.lg span{font-size:22px}
 .block.xs span{font-size:12.5px}
-.block.one{display:flex;align-items:center;gap:6px;padding-block:0}
+.block.one{flex-direction:row;align-items:center;gap:6px;padding-block:0}
 .block.one b{margin:0}
 .block.none>*{visibility:hidden}
 .fixed{background:var(--fixed);color:var(--fixed-t)}
