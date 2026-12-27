@@ -2667,6 +2667,12 @@ a:hover .i-down {
   display: grid;
   min-width: 200px;
 }
+/* left open while the window is widened past the phone layout */
+@media (min-width: 900px) {
+  .menu:popover-open {
+    display: none;
+  }
+}
 .menu a {
   padding: 12px 14px;
   border-radius: 5px;
