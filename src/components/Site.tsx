@@ -71,6 +71,7 @@ export function Footer() {
       <nav aria-label="Footer">
         <Link href="/#work">Work</Link>
         <Link href="/projects">Projects</Link>
+        <Link href="/services">Services</Link>
         <Link href="/research">Research</Link>
         <Link href="/resume">Résumé</Link>
         <a href={profile.github} target="_blank" rel="noopener">
@@ -81,7 +82,9 @@ export function Footer() {
         </a>
         <Link href="/privacy">Privacy</Link>
       </nav>
-      <span className="mono faint">© {new Date().getFullYear()} {profile.name}</span>
+      <span className="mono faint">
+        © {new Date().getFullYear()} {profile.name}
+      </span>
     </footer>
   );
 }

@@ -1,27 +1,31 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowIcon, OutIcon } from "@/components/icons";
 import { PageHead } from "@/components/PageHead";
+import { JsonLd } from "@/components/JsonLd";
 import { papers, profile } from "@/lib/data";
+import { breadcrumbLd, pageMeta, paperLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Research",
-  description: "Published research by Aditya Mer at IEEE TENSYMP 2024 and Taylor & Francis (CRC Press) 2025.",
-  alternates: { canonical: "/research" },
-};
+export const metadata = pageMeta({
+  title: "Research on misinformation and code documentation",
+  description:
+    "Published research by Aditya Mer on misinformation detection (IEEE TENSYMP 2024) and automated code documentation (Taylor & Francis, 2025).",
+  path: "/research",
+});
 
 const RELATED = [
-  { slug: "verify-news", label: "Verify News" },
+  { slug: "facets", label: "Facets" },
   { slug: "fastwrite", label: "FastWrite" },
-  { slug: "ai-research-agent", label: "AI Research Agent" },
 ];
 
 export default function ResearchPage() {
   return (
     <>
+      <JsonLd
+        graph={[...papers.map(paperLd), breadcrumbLd({ name: "Research", path: "/research" })]}
+      />
       <PageHead title="Research">
-        {papers.length} published works from my time studying AI and data science, on misinformation detection and
-        automated code documentation.
+        {papers.length} published works from my time studying AI and data science, on misinformation
+        detection and automated code documentation.
       </PageHead>
       <section className="page-body">
         {papers.map((p) => (

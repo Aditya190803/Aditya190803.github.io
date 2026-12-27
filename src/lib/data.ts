@@ -20,9 +20,14 @@ export interface ClientWork {
 }
 
 export interface Service {
+  slug: string;
   title: string;
+  /** One line for the home page. */
   body: string;
-  example: { label: string; href: string };
+  /** Who it is for; shown on /services. */
+  detail: string;
+  points: string[];
+  examples: { label: string; href: string }[];
 }
 
 export interface Experience {
@@ -36,24 +41,40 @@ export interface Experience {
   highlights: string[];
 }
 
+export interface ProjectDetail {
+  /** Page title for search results; the site name is added after it. */
+  seoTitle: string;
+  why: string;
+  parts: { title: string; body: string }[];
+  built: string;
+  status: string;
+  shot?: { src: string; alt: string; width: number; height: number; caption: string };
+}
+
 export interface Project {
   slug: string;
   title: string;
   category: string;
+  year: string;
   description: string;
   /** Shorter line used on the home page cards. */
   short?: string;
   /** Position in the home page "Projects" section (1-based). */
   homeOrder?: number;
+  /** Listed on the résumé. */
   featured?: boolean;
   stat?: { value: string; label: string };
-  note?: "flier";
   technologies: string[];
   features: string[];
-  lesson?: string;
+  /** 1600px wide capture, shown in a 16:10 frame. */
+  image?: string;
+  imageHeight?: number;
+  imageAlt?: string;
   demo?: string;
   github?: string;
   pypi?: string;
+  /** With this, the project gets its own page and needs a share image at public/og/<slug>.jpg. */
+  detail?: ProjectDetail;
 }
 
 export interface Author {
@@ -86,10 +107,13 @@ export interface Certification {
 
 export const profile = {
   name: "Aditya Mer",
+  /** Last time the main pages changed in substance (sitemap). */
+  updated: "2026-12-27",
   role: "Full-stack and AI developer",
   resumeTitle: "Full-stack Developer & ML Engineer",
   location: "Mumbai, India",
-  intro: "Full-stack and AI developer in Mumbai. I build websites, online stores and internal tools that teams run themselves.",
+  intro:
+    "Full-stack and AI developer in Mumbai. I build websites, online stores and internal tools that teams run themselves.",
   bio: "I build software that teams use every day,",
   bioMuted: "with a background in AI research.",
   email: "Aditya@adityamer.dev",
@@ -109,10 +133,11 @@ export const flier = {
   name: "Flier",
   domain: "sendflier.tech",
   url: "https://sendflier.tech",
-  github: "https://github.com/Aditya190803/EchoMail",
+  github: "https://github.com/Aditya190803/Flier",
   usedBy: "Tata Memorial Hospital",
   tagline: "Personal emails from a spreadsheet, sent from your own Gmail.",
-  summary: "Flier is a mail merge product I designed and built from start to finish. Upload a spreadsheet, write one message, and every recipient gets an email addressed to them, sent through Google's official Gmail API. It is in use at Tata Memorial Hospital.",
+  summary:
+    "Flier is a mail merge product I designed and built from start to finish. Upload a spreadsheet, write one message, and every recipient gets an email addressed to them, sent through Google's official Gmail API. It is in use at Tata Memorial Hospital.",
   image: "/work/flier-tall.webp",
   imageMobile: "/work/flier-mobile-tall.webp",
 } as const;
@@ -125,7 +150,8 @@ export const clientWork: ClientWork[] = [
     kind: "Website and custom CMS",
     url: "https://iascc.in",
     domain: "iascc.in",
-    summary: "India's national affiliate of MASCC. The team publishes events, news and research grants themselves through the CMS I built.",
+    summary:
+      "India's national affiliate of MASCC. The team publishes events, news and research grants themselves through the CMS I built.",
     image: "/work/iascc-tall.webp",
     imageHeight: 2600,
     year: "2025",
@@ -137,7 +163,8 @@ export const clientWork: ClientWork[] = [
     kind: "Online store",
     url: "https://www.youniqueindia.co.in",
     domain: "youniqueindia.co.in",
-    summary: "A jewellery store that ships across India, with collections, customer sign-in and order tracking.",
+    summary:
+      "A jewellery store that ships across India, with collections, customer sign-in and order tracking.",
     image: "/work/younique-tall.webp",
     imageHeight: 1500,
   },
@@ -159,36 +186,61 @@ export const clientWork: ClientWork[] = [
 
 export const services: Service[] = [
   {
+    slug: "websites",
     title: "Websites for organisations and firms",
     body: "Clear, credible sites your team can update without calling me.",
-    example: {
-      label: "IASCC",
-      href: "/#work",
-    },
+    detail:
+      "For nonprofits, professional firms and small businesses that need to look credible and keep their own content current.",
+    points: [
+      "An editor for what changes often, such as news, events and team members",
+      "Pages that load fast and work on phones",
+      "Titles, descriptions and a sitemap set up for search engines",
+      "A walkthrough for the people who will run it",
+    ],
+    examples: [{ label: "IASCC", href: "/#work" }],
   },
   {
+    slug: "online-stores",
     title: "Online stores",
     body: "Product pages that sell, a simple checkout, and an admin that fits how you run the shop.",
-    example: {
-      label: "Younique India",
-      href: "/#work",
-    },
+    detail: "For shops and makers who want to sell from their own site and manage it themselves.",
+    points: [
+      "Collections and product pages that are easy to browse on a phone",
+      "Customer sign-in and order tracking",
+      "An admin built around how you handle stock and orders",
+    ],
+    examples: [{ label: "Younique India", href: "/#work" }],
   },
   {
+    slug: "web-apps",
     title: "Web apps and internal tools",
     body: "Tools that replace spreadsheets and copy-pasting.",
-    example: {
-      label: "Flier",
-      href: "/#top",
-    },
+    detail: "For teams that run a process in spreadsheets, email and memory, and have outgrown it.",
+    points: [
+      "Sign-in and roles, so people see what they should",
+      "Data brought in from what you already use, such as CSV files or TallyPrime",
+      "Dashboards that answer the questions you ask every week",
+    ],
+    examples: [
+      { label: "Flier", href: "/projects/flier" },
+      { label: "Khata", href: "/projects/khata" },
+    ],
   },
   {
+    slug: "ai-and-data",
     title: "AI and data work",
     body: "Assistants over your documents, data pulled from PDFs and forms, and dashboards. I'll tell you when AI isn't the answer.",
-    example: {
-      label: "FastWrite",
-      href: "/projects#fastwrite",
-    },
+    detail:
+      "For teams with useful information stuck in documents. Some of this needs AI. Some is faster, cheaper and more reliable without it.",
+    points: [
+      "Question-and-answer assistants over your own documents, with sources",
+      "Rows and figures pulled out of PDFs, statements and forms",
+      "Options that keep private data on your own machines",
+    ],
+    examples: [
+      { label: "pdfrows", href: "/projects#pdfrows" },
+      { label: "FastWrite", href: "/projects#fastwrite" },
+    ],
   },
 ];
 
@@ -230,7 +282,8 @@ export const experience: Experience[] = [
       "Built custom CMS for blogs, newsletters, and research publications",
       "Focused on performance optimization and UI/UX improvements",
     ],
-    summary: "Designed and built IASCC's website from scratch, with a custom CMS for news, newsletters and research publications.",
+    summary:
+      "Designed and built IASCC's website from scratch, with a custom CMS for news, newsletters and research publications.",
   },
   {
     role: "Research Intern",
@@ -243,7 +296,8 @@ export const experience: Experience[] = [
       "Developed ColBERT and SVM models for detection",
       "Contributed to IEEE conference paper publication",
     ],
-    summary: "Analysed 21,000+ news articles and built misinformation detection models for an IEEE conference paper.",
+    summary:
+      "Analysed 21,000+ news articles and built misinformation detection models for an IEEE conference paper.",
   },
   {
     role: "Software Development Intern",
@@ -300,180 +354,445 @@ export const education = [
 
 export const projects: Project[] = [
   {
-    slug: "ats-system",
-    title: "ATS System",
-    category: "GenAI",
-    description: "Streamlit app functioning as an ATS resume scanner, leveraging Google's Gemini AI to evaluate resumes against job descriptions.",
-    short: "Scores a résumé against a job description and finds skill gaps.",
+    slug: "flier",
+    title: "Flier",
+    category: "Web apps",
+    year: "2025",
+    description:
+      "A mail merge tool for Gmail. Upload a spreadsheet, write one message, and every recipient gets an email addressed to them, sent from your own account.",
+    featured: true,
+    technologies: ["Next.js", "TypeScript", "Gmail API", "Appwrite"],
+    features: [
+      "Spreadsheet upload with any custom fields",
+      "Rich text editor and per-recipient preview",
+      "Live sending progress and open tracking",
+      "Teams with roles",
+    ],
+    image: "/work/flier-tall.webp",
+    imageHeight: 2600,
+    imageAlt: "Flier website: Personalized email campaigns through Gmail",
+    demo: "https://sendflier.tech",
+    github: "https://github.com/Aditya190803/Flier",
+    detail: {
+      seoTitle: "Flier, mail merge for Gmail from a spreadsheet",
+      why: "Sending two hundred people a personal email usually means copy and paste, or a newsletter tool that looks like one. Flier sends ordinary emails from your own Gmail account, each addressed to one person.",
+      parts: [
+        {
+          title: "Start from a spreadsheet",
+          body: "Upload a CSV and use any of its columns as a placeholder in the message.",
+        },
+        {
+          title: "Check before you send",
+          body: "Preview the finished email for every recipient, then watch progress as they go out.",
+        },
+        {
+          title: "Work as a team",
+          body: "Share contacts and campaigns, with owner, admin, member and viewer roles.",
+        },
+      ],
+      built:
+        "A Next.js app that sends through Google's official Gmail API after a normal Google sign-in, so Flier never sees your password. Google tokens are encrypted at rest.",
+      status: "Live, and in use at Tata Memorial Hospital.",
+    },
+  },
+  {
+    slug: "facets",
+    title: "Facets",
+    category: "Web apps",
+    year: "2026",
+    description:
+      "A free, open-source alternative to Ground News. Facets groups reports of the same event from about 100 outlets and shows how the coverage splits between left, center and right.",
+    homeOrder: 1,
+    short: "See how the same story is covered from the left, center and right.",
+    featured: true,
+    technologies: ["Next.js", "TypeScript", "Convex", "Clerk"],
+    features: [
+      "One story, with headlines from each side",
+      "Blindspots that one side barely covers",
+      "Fact-checks limited to sources a web search returned",
+      "Browser extension that rates the news site you are on",
+    ],
+    image: "/projects/facets.webp",
+    imageAlt: "Facets website: See the story from every side",
+    demo: "https://facets.adityamer.dev",
+    github: "https://github.com/Aditya190803/Facets",
+    detail: {
+      seoTitle: "Facets, an open-source Ground News alternative",
+      why: "Two people can read about the same event and come away with different facts. Facets puts the headlines side by side, so you can see what each outlet chose to say and who left the story out. It grew out of an earlier project of mine, a fact-checker called Verify News.",
+      parts: [
+        {
+          title: "One event, every side",
+          body: "Reports of the same event become one story, with a bias bar, a headline from each side, and every article listed with its outlet's rating, ownership and country.",
+        },
+        {
+          title: "Blindspots",
+          body: "Stories that one side covers heavily and the other barely touches. The maths allows for how many outlets are tracked on each side, so a gap in the catalogue doesn't look like a gap in the news.",
+        },
+        {
+          title: "Fact-check a claim",
+          body: "Paste a claim and get an AI verdict that can only cite pages a web search actually returned.",
+        },
+      ],
+      built:
+        "Next.js with a Convex backend that reads the public feeds every 30 minutes. Articles are grouped by the distinctive words their headlines share, with common words counting for less, and stories that turn out to be the same event are merged. Outlet ratings are the project's own and readers can challenge them.",
+      status:
+        "In active development. The live site is an earlier version built around the fact-checker, and the news feed is in the open-source code.",
+    },
+  },
+  {
+    slug: "openhex",
+    title: "OpenHex",
+    category: "Web apps",
+    year: "2026",
+    description:
+      "A free, open-source web interface for TrueNAS that puts storage, shared folders, apps, backups and virtual machines in plain language. It runs on your own NAS, with no cloud account.",
+    homeOrder: 2,
+    short: "A plain-language web interface for TrueNAS, running on your own NAS.",
+    featured: true,
+    technologies: ["Go", "JSON-RPC", "WebSocket", "Docker"],
+    features: [
+      "Setup wizard that suggests a disk layout and says how many disks can fail",
+      "App installs that only ask what you have to decide",
+      "Snapshots, backup to a second TrueNAS, and restore",
+      "Virtual machines from your own ISO file",
+    ],
+    image: "/projects/openhex.webp",
+    imageAlt: "OpenHex website: Your NAS, in words you already use",
+    demo: "https://openhex.adityamer.dev",
+    github: "https://github.com/Aditya190803/openhex",
+    detail: {
+      seoTitle: "OpenHex, a simpler web interface for TrueNAS",
+      why: "TrueNAS is powerful, but it is written for people who run servers for a living. OpenHex keeps the same system underneath and gives each part the name you would use at home, so everyday jobs don't need the TrueNAS interface.",
+      parts: [
+        {
+          title: "Storage without the jargon",
+          body: "A wizard looks at the disks you have, suggests a layout and tells you how many disks can fail. Replacing a disk, growing a pool and wiping one all sit behind clear confirmations.",
+        },
+        {
+          title: "Apps in one tap",
+          body: "OpenHex works out ports, passwords and folders for apps from the TrueNAS catalog, and asks only what you really have to choose, such as which drive your photos live on.",
+        },
+        {
+          title: "Backups you can restore",
+          body: "Scheduled snapshots, copies to a second pool, and an encrypted buddy backup to another TrueNAS over SSH.",
+        },
+      ],
+      built:
+        "One Go program with its interface built in. It talks only to the TrueNAS box, through TrueNAS's own JSON-RPC API over WebSocket, and serves HTTPS from the first start. A built-in demo mode runs a stand-in TrueNAS in memory, which is also what it is tested against.",
+      status: "Early version. It is tested against the stand-in TrueNAS, not yet on real hardware.",
+      shot: {
+        src: "/projects/openhex-apps.webp",
+        alt: "OpenHex app catalog listing Jellyfin, Plex, Immich and Nextcloud",
+        width: 1600,
+        height: 1000,
+        caption: "The app catalog, in demo mode.",
+      },
+    },
+  },
+  {
+    slug: "khata",
+    title: "Khata",
+    category: "Web apps",
+    year: "2026",
+    description:
+      "A payments dashboard for an ad agency whose books live in TallyPrime: what clients owe, what is due to influencers, and what is in the bank.",
+    short: "Turns TallyPrime books into a payments dashboard for an ad agency.",
+    homeOrder: 3,
+    featured: true,
+    technologies: ["Next.js", "TypeScript", "Python", "TallyPrime"],
+    features: [
+      "Overdue client payments and how late they are",
+      "A statement page for every client and influencer",
+      "Automatic sync from the PC that runs Tally",
+      "Warnings when figures don't match Tally's balances",
+    ],
+    image: "/projects/khata.webp",
+    imageAlt: "Khata overview with money to receive, to pay and in the bank, using sample data",
+    github: "https://github.com/Aditya190803/khata-tally-dashboard",
+    detail: {
+      seoTitle: "Khata, a payments dashboard for TallyPrime",
+      why: 'Tally holds the answers to "who owes us money?" and "who do we need to pay this week?", but only for the person at the PC that runs it. Khata puts them on one page that anyone on the team can open.',
+      parts: [
+        {
+          title: "Money in and out at a glance",
+          body: "Totals to receive and to pay, how much is late and by how long, and payments month by month.",
+        },
+        {
+          title: "Nothing to re-enter",
+          body: "A small Windows program reads the open Tally company and sends a full snapshot, so edits and back-dated entries always come through.",
+        },
+        {
+          title: "It says when it is unsure",
+          body: "The dashboard warns when entries don't add up to Tally's closing balances, or when nothing has arrived for a day.",
+        },
+      ],
+      built:
+        "A Next.js dashboard and a Python sync agent that speaks Tally's XML interface. The agent is packaged as a single Windows program, so the Tally PC needs no Python install.",
+      status: "In beta. The screenshot uses made-up sample data.",
+    },
+  },
+  {
+    slug: "ats",
+    title: "Application Tracking System",
+    category: "Web apps",
+    year: "2024",
+    description:
+      "Scores a résumé against a job description, points out missing skills, and drafts a cover letter to match.",
+    short: "Scores a résumé against a job and drafts the cover letter. 40+ stars on GitHub.",
     homeOrder: 4,
     featured: true,
-    technologies: ["Gemini AI", "Streamlit", "Python", "NLP"],
+    stat: {
+      value: "40+",
+      label: "stars on GitHub",
+    },
+    technologies: ["Next.js", "Convex", "Gemini", "TypeScript"],
     features: [
-      "AI-powered resume scanning",
-      "Job description matching",
-      "Skill gap identification",
-      "ATS compatibility scoring",
+      "Match score with strengths and gaps",
+      "Cover letters with adjustable tone and length",
+      "Tailored LaTeX résumés from templates",
+      "Searchable history",
     ],
-    lesson: "Learned to leverage LLMs for structured data extraction from unstructured PDF resumes.",
-    demo: "https://ats.adityamer.dev/",
-    github: "https://github.com/Aditya190803/ATS-System",
+    image: "/projects/ats.webp",
+    imageAlt: "ATS website offering résumé analysis and cover letters",
+    demo: "https://ats.adityamer.dev",
+    github: "https://github.com/Aditya190803/Application-Tracking-System",
+    detail: {
+      seoTitle: "Résumé analyser and cover letter tool",
+      why: "Many employers filter applications with software before a person reads them. This tool shows an applicant how their résumé compares with a job description before they send it.",
+      parts: [
+        {
+          title: "See the gaps",
+          body: "Upload a PDF résumé and paste the job description to get a match score, strengths, weaknesses and the skills that are missing.",
+        },
+        {
+          title: "Draft the letter",
+          body: "Generate a cover letter for the same job, with control over tone and length.",
+        },
+        {
+          title: "Tailor the résumé",
+          body: "Produce a version for the job in LaTeX from a choice of templates, and find earlier analyses in a searchable history.",
+        },
+      ],
+      built:
+        "A Next.js app with Convex for data, Stack Auth for sign-in and Google Gemini for the analysis. Requests are rate limited, and server logs are structured so failures can be traced.",
+      status: "Live and free to try.",
+    },
+  },
+  {
+    slug: "circlet",
+    title: "Circlet",
+    category: "Mobile apps",
+    year: "2026",
+    description:
+      "A companion app for WHOOP 4.0 and 5.0 straps. It works out sleep, recovery and strain on your phone, with no account and no subscription.",
+    homeOrder: 5,
+    short: "Sleep, recovery and strain from a WHOOP strap, worked out on your phone.",
+    featured: true,
+    technologies: ["Kotlin", "Compose Multiplatform", "Bluetooth LE", "Room"],
+    features: [
+      "Sleep stages, recovery and strain calculated on the phone",
+      "Automatic activity detection and live heart rate",
+      "Sleep planner with an alarm that buzzes on the wrist",
+      "Trends, monthly reports and data export",
+    ],
+    image: "/projects/circlet.webp",
+    imageAlt: "Circlet website with the app's home screen on a phone",
+    demo: "https://circlet.adityamer.dev",
+    github: "https://github.com/Aditya190803/circlet",
+    detail: {
+      seoTitle: "Circlet, a WHOOP app with no subscription",
+      why: "A WHOOP strap needs a paid membership and a cloud account to show you your own data. Circlet reads the strap directly over Bluetooth and keeps everything on the phone.",
+      parts: [
+        {
+          title: "The night",
+          body: "Heart rate, the gaps between beats and wrist movement become light, deep and REM sleep, with every waking and nap.",
+        },
+        {
+          title: "The morning",
+          body: "Recovery compares last night with your own recent nights, then shows what raised the score and what pulled it down.",
+        },
+        {
+          title: "The day",
+          body: "Strain adds up from 0 to 21 against a target set by your recovery. Walks and runs are picked up on their own, or you can start one and train with live heart rate.",
+        },
+      ],
+      built:
+        "Kotlin and Compose, split into modules so the Bluetooth protocol and the metric maths have no Android code in them. History is stored on the phone in Room. If the inputs for a score are missing, the app says so and does not invent a number.",
+      status:
+        "Available for Android 12 or later, with an iPhone version. Circlet is an independent project and is not affiliated with WHOOP, Inc.",
+      shot: {
+        src: "/projects/circlet-phone.webp",
+        alt: "Circlet home screen with sleep, recovery and strain rings and live heart rate",
+        width: 720,
+        height: 1600,
+        caption: "The home screen.",
+      },
+    },
+  },
+  {
+    slug: "pdfrows",
+    title: "pdfrows",
+    category: "Developer tools",
+    year: "2026",
+    description:
+      "Pulls table rows out of PDFs such as bank statements and invoices into clean CSV, without AI. The same PDF always gives the same rows, and nothing leaves your machine.",
+    technologies: ["Python", "pdfplumber", "Flask", "Tesseract"],
+    features: [
+      "Teach a layout once, then reuse it as a template",
+      "Python library, command line and web app",
+      "Joins wrapped rows and handles multi-page tables",
+      "Cleans dates and amounts, including Indian formats",
+    ],
+    github: "https://github.com/Aditya190803/pdfrows",
+  },
+  {
+    slug: "mini-app-factory",
+    title: "Mini App Factory",
+    category: "Web apps",
+    year: "2026",
+    description:
+      "Describe an app in plain language, read the files it produces, and publish them to your own Cloudflare account.",
+    technologies: ["Next.js", "TypeScript", "Convex", "Cloudflare"],
+    features: [
+      "Builds static sites or apps with a database",
+      "Shows every resource it will create and waits for approval",
+      "Version history with diffs",
+      "Export as a zip or push to your own repository",
+    ],
+    image: "/projects/mini-app-factory.webp",
+    imageAlt: "Mini App Factory asking: What are you building?",
+    demo: "https://mini-app-factory.adityamer.dev",
+    github: "https://github.com/Aditya190803/mini-app-factory",
+  },
+  {
+    slug: "thumbtrek",
+    title: "ThumbTrek",
+    category: "Mobile apps",
+    year: "2026",
+    description:
+      "Strava for scrolling. An Android app and browser extension that measure how far your thumb travels in Instagram, YouTube, X and Reddit, in real metres.",
+    short: "Measures how far your thumb scrolls each day, in real metres.",
+    featured: true,
+    technologies: ["Kotlin", "Jetpack Compose", "Browser extension", "Firebase"],
+    features: [
+      "Daily distance, limits, streaks and history",
+      "Android app, home-screen widget and browser extension",
+      "Opt-in friend and global leaderboards",
+      "Works offline with no account",
+    ],
+    image: "/projects/thumbtrek.webp",
+    imageAlt: "ThumbTrek website: Your thumb ran 3.7 laps today",
+    demo: "https://thumbtrek.adityamer.dev",
+    github: "https://github.com/Aditya190803/ThumbTrek",
+    detail: {
+      seoTitle: "ThumbTrek, a scroll distance tracker for Android",
+      why: "Screen time tells you how long you scrolled, which is easy to shrug off. Distance is harder to ignore, so ThumbTrek turns scrolling into metres and draws the day as laps of a running track.",
+      parts: [
+        {
+          title: "Distance that is fair across devices",
+          body: "Pixels mean different things on different screens. Every client converts to physical distance before anything is compared, so a sharper phone does not climb the leaderboard for free.",
+        },
+        {
+          title: "Limits based on you",
+          body: "The app learns a typical day over a week, then suggests a daily limit just under it. You can change it or track without one.",
+        },
+        {
+          title: "Private until you say so",
+          body: "Everything works offline without an account. Scroll data only leaves the phone if you join a leaderboard or turn on sync.",
+        },
+      ],
+      built:
+        "Three clients share one sync protocol: a Kotlin and Compose Android app, a Manifest V3 browser extension, and a website with a signed-in dashboard. Each writes only its own share of the total, so a phone and a browser can use one account without overwriting each other.",
+      status: "Available for Android as a download.",
+    },
+  },
+  {
+    slug: "dictate",
+    title: "Dictate",
+    category: "Developer tools",
+    year: "2026",
+    description:
+      "Speech to text for Linux (Wayland) and Windows. Press one shortcut, speak, press it again, and the cleaned-up text lands in the window you were using.",
+    short: "Press a key, speak, and the text is typed for you on Linux or Windows.",
+    featured: true,
+    technologies: ["Rust", "Whisper", "PipeWire", "Win32"],
+    features: [
+      "One shortcut to start and stop",
+      "Cloud or fully offline transcription",
+      "Handles self-corrections and spoken formatting",
+      "Personal dictionary for names and jargon",
+    ],
+    image: "/projects/dictate.webp",
+    imageAlt: "Dictate website: Press a key. Speak. It's already typed.",
+    demo: "https://dictate.adityamer.dev",
+    github: "https://github.com/Aditya190803/dictate",
+    detail: {
+      seoTitle: "Dictate, speech to text for Wayland Linux and Windows",
+      why: "Good dictation apps rarely support Linux, and fewer still work on Wayland, where one program can't easily type into another. Dictate does both, and works the same way on Windows.",
+      parts: [
+        {
+          title: "One key",
+          body: "The same shortcut starts and stops a recording. A small background process waits for it, so there is no delay while something loads.",
+        },
+        {
+          title: "Text you can send",
+          body: 'Self-corrections such as "no wait, it\'s Wednesday" are resolved and spoken formatting is applied before the text is inserted.',
+        },
+        {
+          title: "Your choice of engine",
+          body: "Use Mistral or Groq in the cloud, or run Whisper locally so no audio leaves the machine. The clean-up step is chosen separately and can run on a local model too.",
+        },
+      ],
+      built:
+        "Written in Rust. On Linux it uses PipeWire for audio and Wayland tools for typing. On Windows, audio, typing and clipboard all go through the system's own APIs, with nothing extra to install.",
+      status: "Released under the GPL-3.0 licence.",
+    },
+  },
+  {
+    slug: "ai-review",
+    title: "AI Review",
+    category: "Developer tools",
+    year: "2026",
+    description:
+      "A command-line code reviewer. It reads your git changes in the context of the whole project and reports problems before you commit.",
+    technologies: ["TypeScript", "Bun", "Ink", "Vercel AI SDK"],
+    features: [
+      "Reviews staged, unstaged or whole-branch changes",
+      "Follows your team's own rules and learns from feedback",
+      "Works with eight AI providers",
+      "GitHub pull request comments and JSON output",
+    ],
+    image: "/projects/ai-review.webp",
+    imageAlt: "AI Code Review website with an install command and a terminal",
+    demo: "https://ai-review.adityamer.dev",
+    github: "https://github.com/Aditya190803/ai-code-review",
   },
   {
     slug: "fastwrite",
     title: "FastWrite",
-    category: "GenAI",
-    description: "AI-powered Python module for documentation generation with intelligent code analysis and automated documentation creation.",
-    short: "A Python package that writes code documentation with LLMs.",
-    homeOrder: 1,
+    category: "Developer tools",
+    year: "2025",
+    description:
+      "A Python package that writes documentation for your code with the LLM of your choice, and scores the result.",
     stat: {
       value: "6,000+",
       label: "downloads on PyPI in its first month",
     },
     featured: true,
-    technologies: ["Python", "AI", "PyPI", "LLMs"],
+    technologies: ["Python", "LLMs", "PyPI"],
     features: [
-      "Context-aware documentation generation",
-      "Multiple LLM support (OpenAI, Groq, Gemini, etc.)",
-      "BLEU score comparison for quality measurement",
+      "Documentation that uses the surrounding code as context",
+      "OpenAI, Groq, Gemini and other providers",
+      "BLEU score comparison to measure quality",
     ],
-    lesson: "Learned how to package and distribute Python modules on PyPI, and implemented a robust plugin system for supporting multiple LLM providers.",
     github: "https://github.com/R-G-KJSIT/FastWrite",
     pypi: "https://pypi.org/project/FastWrite/",
   },
-  {
-    slug: "echomail",
-    title: "EchoMail",
-    category: "Web",
-    description: "Modern email marketing platform built with Next.js and TypeScript, integrating Gmail API to send personalized bulk emails with Gmail-like formatting and high deliverability.",
-    note: "flier",
-    featured: true,
-    technologies: ["Next.js", "TypeScript", "Gmail API", "React"],
-    features: [
-      "Upload CSVs with unlimited custom fields",
-      "Auto-personalize messages with smart placeholders",
-      "Craft beautiful emails with a rich text editor",
-      "Send directly via Gmail API",
-      "Bulk send with real-time progress tracking",
-      "Preview every personalized message",
-    ],
-    lesson: "Mastered OAuth2 flow for Gmail API and optimized large CSV processing in the browser using Web Workers to prevent UI blocking.",
-    demo: "https://echomail.adityamer.dev",
-    github: "https://github.com/Aditya190803/EchoMail",
-  },
-  {
-    slug: "mini-app-factory",
-    title: "Mini App Factory",
-    category: "Web",
-    description: "AI static website generator for quickly creating mini apps/sites from prompts and templates.",
-    featured: true,
-    technologies: ["AI", "Web Development", "GenAI", "Templates"],
-    features: [
-      "Prompt-to-website generation",
-      "Template-based quick starting",
-      "AI-driven layout creation",
-    ],
-    lesson: "Learned how to dynamically render code structures from AI prompts.",
-    demo: "https://mini-app-factory.adityamer.dev",
-    github: "https://github.com/Aditya190803/mini-app-factory",
-  },
-  {
-    slug: "verify-news",
-    title: "Verify News",
-    category: "Research",
-    description: "Modern news verification platform built with React, TypeScript, LangSearch and Gemini AI to detect misinformation across text, images, audio, and video.",
-    short: "Checks text, images, audio and video for misinformation.",
-    homeOrder: 2,
-    featured: true,
-    technologies: ["React", "TypeScript", "LangSearch", "Gemini AI"],
-    features: [
-      "Multi-media misinformation detection",
-      "Real-time fact-checking",
-      "AI-powered content verification",
-    ],
-    lesson: "Implemented multi-modal AI pipelines and handled complex state management for real-time verification results.",
-    demo: "https://verify-news.adityamer.dev",
-    github: "https://github.com/Aditya190803/Verify-News",
-  },
-  {
-    slug: "ai-research-agent",
-    title: "AI Research Agent",
-    category: "Research",
-    description: "Developed an autonomous AI agent using CrewAI to perform automated literature reviews, synthesize findings, and generate research summaries.",
-    short: "Runs literature reviews and writes research summaries with CrewAI.",
-    homeOrder: 3,
-    featured: true,
-    technologies: ["CrewAI", "Python", "Autonomous Agents", "LLMs"],
-    features: [
-      "Automated literature reviews",
-      "Findings synthesis",
-      "Research summary generation",
-      "Autonomous web action",
-    ],
-    lesson: "Mastered building autonomous multi-agent systems using CrewAI for reliable research execution.",
-    demo: "https://ai-research-agent.adityamer.dev",
-    github: "https://github.com/Aditya190803/AI-Research-Agent",
-  },
-  {
-    slug: "osfm-net",
-    title: "OSFM-Net",
-    category: "Networking",
-    description: "A powerful Python module designed for network system management, operating in both Server and Client modes.",
-    technologies: ["Python", "Network Management", "Remote Desktop"],
-    features: [
-      "Dual-mode operation (Server and Client)",
-      "Remote Desktop Access",
-      "Application Management via Winget",
-      "Centralized System Administration",
-    ],
-    lesson: "Deepened understanding of socket programming and remote system administration protocols in Python.",
-    github: "https://github.com/Aditya190803/osfm/tree/osfm-net",
-    pypi: "https://pypi.org/project/osfm/",
-  },
-  {
-    slug: "chat-with-pdf",
-    title: "Chat With PDF",
-    category: "GenAI",
-    description: "Intelligent PDF interaction system combining Gemini AI and Langchain for natural document conversations.",
-    technologies: ["Gemini", "Langchain", "Streamlit", "RAG"],
-    features: [
-      "Natural language PDF interaction",
-      "Context-aware document Q&A",
-      "RAG-based information retrieval",
-    ],
-    lesson: "Mastered Retrieval-Augmented Generation (RAG) concepts and vector database integration.",
-    demo: "https://adityamer.dev/Chat-with-PDF/",
-    github: "https://github.com/Aditya190803/Chat-with-PDF",
-  },
-  {
-    slug: "handwritten-digit-recognition",
-    title: "Handwritten Digit Recognition",
-    category: "ML",
-    description: "A simple Streamlit application for recognizing handwritten digits using a pre-trained TensorFlow model.",
-    technologies: ["TensorFlow", "Streamlit", "Python", "Computer Vision"],
-    features: [
-      "Draw a Digit on canvas",
-      "Real-time model prediction",
-      "Processed image display",
-    ],
-    lesson: "Gained hands-on experience with CNNs and deploying ML models via Streamlit.",
-    demo: "https://adityamer.dev/Handwritten-Digit-Recognition/",
-    github: "https://github.com/Aditya190803/Handwritten-Digit-Recognition",
-  },
-  {
-    slug: "chat-with-website",
-    title: "Chat with Website",
-    category: "GenAI",
-    description: "RAG-based website chatbot leveraging ChatGroq for intelligent web content interaction and analysis.",
-    technologies: ["RAG", "ChatGroq", "Streamlit", "Web Scraping"],
-    features: [
-      "Real-time website content scraping",
-      "Intelligent web content Q&A",
-      "Multi-page website analysis",
-    ],
-    demo: "https://adityamer.dev/Chat-with-Website",
-    github: "https://github.com/aditya190803/Chat-with-Website",
-  },
 ];
+
+/** Projects with their own page at /projects/<slug>. */
+export type DetailedProject = Project & { detail: ProjectDetail };
+export const detailedProjects = projects.filter((p): p is DetailedProject => Boolean(p.detail));
 
 export const homeProjects = projects
   .filter((p) => p.homeOrder)
@@ -482,7 +801,8 @@ export const homeProjects = projects
 export const papers: Paper[] = [
   {
     slug: "tensymp-24",
-    title: "Towards Mitigating Misinformation: A Structured Dataset of Fact-Checked Claims from News Media",
+    title:
+      "Towards Mitigating Misinformation: A Structured Dataset of Fact-Checked Claims from News Media",
     venue: "IEEE Region 10 Symposium (TENSYMP), 2024",
     venueShort: "TENSYMP '24",
     kind: "Conference paper",
@@ -490,7 +810,8 @@ export const papers: Paper[] = [
     status: "Published",
     url: "https://ieeexplore.ieee.org/document/10752132",
     readOn: "IEEE Xplore",
-    abstract: "Presents a structured dataset of fact-checked claims from news media to support misinformation detection research.",
+    abstract:
+      "Presents a structured dataset of fact-checked claims from news media to support misinformation detection research.",
     highlights: [
       "Curated fact-checked claims for misinformation research",
       "Focus on text-based news content",
@@ -534,7 +855,8 @@ export const papers: Paper[] = [
     status: "Published",
     url: "https://www.taylorfrancis.com/chapters/edit/10.1201/9781003774679-63/fastwrite-automation-code-documentation-rishikesh-giridhar-sravan-kotta-aditya-mer-oam-bhanushali-sejal-shah",
     readOn: "Taylor & Francis",
-    abstract: "A book chapter on FastWrite, an AI-powered Python module for automated code documentation generation with intelligent code analysis and multiple LLM support.",
+    abstract:
+      "A book chapter on FastWrite, an AI-powered Python module for automated code documentation generation with intelligent code analysis and multiple LLM support.",
     highlights: [
       "AI-powered automated code documentation",
       "Intelligent code analysis across multiple LLM providers",
@@ -575,8 +897,25 @@ export const skills: Record<string, string[]> = {
     "Computer Vision",
     "GANs",
   ],
-  "Generative AI": ["LLMs", "RAG", "Prompt Engineering", "Langchain", "CrewAI", "Transformers", "Fine-tuning", "NLP"],
-  "Web Development": ["React", "Next.js", "Node.js", "Streamlit", "Tailwind CSS", "REST APIs", "GraphQL"],
+  "Generative AI": [
+    "LLMs",
+    "RAG",
+    "Prompt Engineering",
+    "Langchain",
+    "CrewAI",
+    "Transformers",
+    "Fine-tuning",
+    "NLP",
+  ],
+  "Web Development": [
+    "React",
+    "Next.js",
+    "Node.js",
+    "Streamlit",
+    "Tailwind CSS",
+    "REST APIs",
+    "GraphQL",
+  ],
   "Cloud & DevOps": ["Azure", "AWS", "Docker", "Kubernetes", "Git", "CI/CD", "GCP"],
   "Data & Tools": [
     "PostgreSQL",
