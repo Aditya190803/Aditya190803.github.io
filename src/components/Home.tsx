@@ -12,16 +12,18 @@ import {
   profile,
   projects,
   services,
-  steps,
 } from "@/lib/data";
 import { ArrowIcon, DownIcon, GitHubIcon, LockIcon, OutIcon, PlusIcon } from "./icons";
+import { Process } from "./Process";
+import { ProjectLinks } from "./ProjectLinks";
 import { Field } from "./ScrollFx";
 import { Rule, Section, delay } from "./Site";
 
 const ext = { target: "_blank", rel: "noopener" } as const;
 
 /** How far a tall capture travels inside its 16:10 frame (`--pan` in CSS), as a share of its own height. */
-const pan = (height = 1000) => ({ "--pan": `${(((height - 1000) / height) * 100).toFixed(2)}%` }) as CSSProperties;
+const pan = (height = 1000) =>
+  ({ "--pan": `${(((height - 1000) / height) * 100).toFixed(2)}%` }) as CSSProperties;
 
 export function Hero() {
   return (
@@ -51,7 +53,12 @@ export function Hero() {
       </div>
 
       <figure className="flag">
-        <a className="stage" href={flier.url} {...ext} aria-label={`${flier.name}, open ${flier.domain}`}>
+        <a
+          className="stage"
+          href={flier.url}
+          {...ext}
+          aria-label={`${flier.name}, open ${flier.domain}`}
+        >
           <div className="win rv" style={delay(3)}>
             <div className="bar">
               <i />
@@ -61,12 +68,26 @@ export function Hero() {
             </div>
             {/* Tall capture: the page scrolls inside its window as the visitor scrolls (see "scr" in globals.css). */}
             <div className="scr">
-              <Image src={flier.image} alt="Flier mail-merge app" width={1600} height={2600} priority />
+              <Image
+                src={flier.image}
+                alt="Flier mail-merge app"
+                width={1600}
+                height={2600}
+                sizes="(max-width: 899px) 80vw, 520px"
+                priority
+              />
             </div>
           </div>
           <div className="phone rv" style={delay(5)}>
             <div className="scr">
-              <Image src={flier.imageMobile} alt="Flier on a phone" width={585} height={2700} priority />
+              <Image
+                src={flier.imageMobile}
+                alt="Flier on a phone"
+                width={585}
+                height={2700}
+                sizes="140px"
+                priority
+              />
             </div>
           </div>
         </a>
@@ -77,7 +98,13 @@ export function Hero() {
             <p className="desc">{flier.tagline}</p>
           </div>
           <div className="flag-links">
-            <a className="ghlink" href={flier.github} {...ext} aria-label="Flier source code on GitHub" title="Source on GitHub">
+            <a
+              className="ghlink"
+              href={flier.github}
+              {...ext}
+              aria-label="Flier source code on GitHub"
+              title="Source on GitHub"
+            >
               <GitHubIcon />
             </a>
             <a className="btn btn-line" href={flier.url} {...ext}>
@@ -96,13 +123,23 @@ export function Hero() {
 
 export function Work() {
   return (
-    <Section id="work" title="Work" sub="A few recent client projects, each designed, built and handed over to the team that runs it.">
+    <Section
+      id="work"
+      title="Work"
+      sub="A few recent client projects, each designed, built and handed over to the team that runs it."
+    >
       <div className="clients">
         {clientWork.map((w, i) => (
           <article className="card rv" style={delay(i)} key={w.slug}>
             {w.image ? (
               <a className="shot" href={w.url} {...ext} style={pan(w.imageHeight)}>
-                <Image src={w.image} alt={`${w.client} website home page`} width={1600} height={w.imageHeight ?? 1000} />
+                <Image
+                  src={w.image}
+                  alt={`${w.client} website home page`}
+                  width={1600}
+                  height={w.imageHeight ?? 1000}
+                  sizes="(max-width: 899px) 90vw, 380px"
+                />
                 {w.imageNote && <span className="tag mono">{w.imageNote}</span>}
               </a>
             ) : (
@@ -134,37 +171,32 @@ export function Work() {
 
 export function Projects() {
   return (
-    <Section id="projects" title="Projects" sub="Open-source tools and experiments I build alongside client work.">
-      <div className="fp-grid">
+    <Section
+      id="projects"
+      title="Projects"
+      sub="Apps and tools I design, build and maintain alongside client work."
+    >
+      <div className="show">
         {homeProjects.map((p, i) => (
-          <article className="fp rv" style={delay(i)} key={p.slug}>
-            <p className="mono fp-cat">{p.category}</p>
-            <h3>
-              <Link href={`/projects#${p.slug}`}>{p.title}</Link>
-            </h3>
-            <p className="fp-d">{p.short}</p>
-            {p.stat && (
-              <p className="fp-stat">
-                <b>{p.stat.value}</b> downloads in its first month
-              </p>
+          <article className="sp rv" style={delay(i < 2 ? i : i - 2)} key={p.slug}>
+            {p.image && (
+              <div className="sp-shot">
+                <Image
+                  src={p.image}
+                  alt={p.imageAlt ?? p.title}
+                  width={1600}
+                  height={1000}
+                  sizes={
+                    i < 2 ? "(max-width: 899px) 90vw, 580px" : "(max-width: 899px) 90vw, 380px"
+                  }
+                />
+              </div>
             )}
-            <div className="links fp-links">
-              {p.pypi && (
-                <a href={p.pypi} {...ext}>
-                  PyPI <OutIcon />
-                </a>
-              )}
-              {p.demo && (
-                <a href={p.demo} {...ext}>
-                  Live <OutIcon />
-                </a>
-              )}
-              {p.github && (
-                <a href={p.github} {...ext}>
-                  Code <OutIcon />
-                </a>
-              )}
-            </div>
+            <h3>
+              <Link href={`/projects/${p.slug}`}>{p.title}</Link>
+            </h3>
+            <p>{p.short}</p>
+            <ProjectLinks project={p} className="links sp-links" />
           </article>
         ))}
       </div>
@@ -172,7 +204,13 @@ export function Projects() {
         <Link className="btn btn-line" href="/projects">
           See all {projects.length} projects <ArrowIcon />
         </Link>
-        <a className="ghlink" href={profile.github} {...ext} aria-label="All my code on GitHub" title="GitHub">
+        <a
+          className="ghlink"
+          href={profile.github}
+          {...ext}
+          aria-label="All my code on GitHub"
+          title="GitHub"
+        >
           <GitHubIcon />
         </a>
       </div>
@@ -182,33 +220,28 @@ export function Projects() {
 
 export function Services() {
   return (
-    <Section id="services" title="Services" sub="Four kinds of work, each quoted as a fixed project.">
+    <Section
+      id="services"
+      title="Services"
+      sub="Four kinds of work, each quoted as a fixed project."
+    >
       <div className="svc-wrap">
         <ul className="svc2">
           {services.map((s, i) => (
             <li className="rv" style={delay(i)} key={s.title}>
               <div>
-                <h3>{s.title}</h3>
+                <h3>
+                  <Link href={`/services#${s.slug}`}>{s.title}</Link>
+                </h3>
                 <p>{s.body}</p>
               </div>
               <p className="ex mono">
-                Example <Link href={s.example.href}>{s.example.label}</Link>
+                Example <Link href={s.examples[0].href}>{s.examples[0].label}</Link>
               </p>
             </li>
           ))}
         </ul>
-        <aside className="how" id="process" aria-labelledby="how-h">
-          <h3 id="how-h">How a project runs</h3>
-          <p className="how-sub">You know the scope and the price before any work starts.</p>
-          <ol>
-            {steps.map((s) => (
-              <li key={s.title}>
-                <b>{s.title}</b>
-                <span>{s.body}</span>
-              </li>
-            ))}
-          </ol>
-        </aside>
+        <Process />
       </div>
     </Section>
   );
@@ -221,7 +254,8 @@ export function About() {
     <Section id="about" title="About">
       {/* Two inline runs so each can ink in with the scroll (see "ink" in globals.css). */}
       <p className="bio">
-        <span className="ink-a">{profile.bio}</span> <span className="ink-b">{profile.bioMuted}</span>
+        <span className="ink-a">{profile.bio}</span>{" "}
+        <span className="ink-b">{profile.bioMuted}</span>
       </p>
       <div className="row">
         <h3 className="mono">Experience</h3>
@@ -261,7 +295,11 @@ export function About() {
 
 export function Research() {
   return (
-    <Section id="research" title="Research" sub="Published work from my AI and data science studies.">
+    <Section
+      id="research"
+      title="Research"
+      sub="Published work from my AI and data science studies."
+    >
       <div className="rlist">
         {papers.map((p) => (
           <Link href={`/research#${p.slug}`} key={p.slug}>

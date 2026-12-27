@@ -8,26 +8,47 @@ import { Brand } from "./Site";
 const NAV = [
   { href: "/#work", label: "Work", match: "/#work" },
   { href: "/projects", label: "Projects", match: "/projects" },
+  { href: "/services", label: "Services", match: "/services" },
   { href: "/research", label: "Research", match: "/research" },
   { href: "/resume", label: "Résumé", match: "/resume" },
 ];
 
 export function Header() {
   const path = usePathname();
+  const links = NAV.map((n) => (
+    <Link
+      key={n.href}
+      href={n.href}
+      aria-current={path === n.match ? "page" : path.startsWith(`${n.match}/`) ? "true" : undefined}
+    >
+      {n.label}
+    </Link>
+  ));
   return (
     <header className="hdr">
       <div className="frame hdr-in">
         <Brand />
         <nav className="nav" aria-label="Main">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} aria-current={path === n.match ? "page" : undefined}>
-              {n.label}
-            </Link>
-          ))}
+          {links}
         </nav>
         <Link className="btn btn-ink btn-sm" href="/#contact">
           Start a project
         </Link>
+        {/* Phones: a native popover, so Escape and tapping outside close it without extra code. */}
+        <button className="btn btn-line btn-sm menu-btn" type="button" popoverTarget="menu">
+          Menu
+        </button>
+        <nav
+          className="menu"
+          id="menu"
+          popover="auto"
+          aria-label="Menu"
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest("a")) e.currentTarget.hidePopover();
+          }}
+        >
+          {links}
+        </nav>
       </div>
     </header>
   );

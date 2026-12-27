@@ -4,14 +4,22 @@ import { ArrowIcon } from "./icons";
 import { Field } from "./ScrollFx";
 import { delay } from "./Site";
 
-/** Title block for the sub-pages (projects, research, résumé, privacy). */
-export function PageHead({ title, children }: { title: string; children: ReactNode }) {
+/** Title block for the sub-pages. `back` is the parent page, the home page unless given. */
+export function PageHead({
+  title,
+  children,
+  back = { href: "/", label: "Home" },
+}: {
+  title: string;
+  children: ReactNode;
+  back?: { href: string; label: string };
+}) {
   return (
     <section className="page-head">
       <Field />
-      <Link className="crumb mono rv" href="/">
+      <Link className="crumb mono rv" href={back.href}>
         <ArrowIcon />
-        Home
+        {back.label}
       </Link>
       <h1 className="h1p rv mask" style={delay(1)}>
         <span>{title}</span>

@@ -1,13 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import type { Project } from "@/lib/data";
-import { OutIcon, PlusIcon } from "./icons";
+import { PlusIcon } from "./icons";
+import { ProjectLinks } from "./ProjectLinks";
 import { delay } from "./Site";
-
-const ext = { target: "_blank", rel: "noopener" } as const;
 
 export function ProjectList({ projects }: { projects: Project[] }) {
   const [filter, setFilter] = useState("all");
@@ -21,9 +21,11 @@ export function ProjectList({ projects }: { projects: Project[] }) {
     };
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Let the cards slide to their new places where the browser supports it.
-    if (!reduce && "startViewTransition" in document) document.startViewTransition(() => flushSync(apply));
+    if (!reduce && "startViewTransition" in document)
+      document.startViewTransition(() => flushSync(apply));
     else apply();
   }
+
   const categories = Array.from(new Set(projects.map((p) => p.category)));
   const shown = filter === "all" ? projects : projects.filter((p) => p.category === filter);
 
@@ -31,9 +33,17 @@ export function ProjectList({ projects }: { projects: Project[] }) {
     <>
       <div className="filters" role="group" aria-label="Filter by category">
         {["all", ...categories].map((c) => (
-          <button key={c} className="chip" type="button" aria-pressed={filter === c} onClick={() => pick(c)}>
+          <button
+            key={c}
+            className="chip"
+            type="button"
+            aria-pressed={filter === c}
+            onClick={() => pick(c)}
+          >
             {c === "all" ? "All" : c}
-            <span>{c === "all" ? projects.length : projects.filter((p) => p.category === c).length}</span>
+            <span>
+              {c === "all" ? projects.length : projects.filter((p) => p.category === c).length}
+            </span>
           </button>
         ))}
       </div>
@@ -46,20 +56,26 @@ export function ProjectList({ projects }: { projects: Project[] }) {
             style={{ ...delay(i % 2), viewTransitionName: `p-${p.slug}` }}
             key={p.slug}
           >
+            {p.image && (
+              <div className="pshot">
+                <Image
+                  src={p.image}
+                  alt={p.imageAlt ?? p.title}
+                  width={1600}
+                  height={p.imageHeight ?? 1000}
+                  sizes="(max-width: 899px) 90vw, 560px"
+                />
+              </div>
+            )}
             <div className="top mono">
               <span>{p.category}</span>
-              {p.featured && <span>Featured</span>}
+              <span>{p.year}</span>
             </div>
-            <h2>{p.title}</h2>
+            <h2>{p.detail ? <Link href={`/projects/${p.slug}`}>{p.title}</Link> : p.title}</h2>
             <p className="d">{p.description}</p>
             {p.stat && (
               <p className="stat">
                 <b style={{ fontWeight: 500 }}>{p.stat.value}</b>&nbsp;{p.stat.label}
-              </p>
-            )}
-            {p.note === "flier" && (
-              <p className="note-flier">
-                The open-source version of <Link href="/#top">Flier</Link>, my product.
               </p>
             )}
             <p className="tags mono">
@@ -70,32 +86,15 @@ export function ProjectList({ projects }: { projects: Project[] }) {
             <details>
               <summary>
                 <PlusIcon />
-                What it does and what I learned
+                What it does
               </summary>
               <ul>
                 {p.features.map((f) => (
                   <li key={f}>{f}</li>
                 ))}
               </ul>
-              {p.lesson && <p className="lesson">{p.lesson}</p>}
             </details>
-            <div className="links">
-              {p.demo && (
-                <a href={p.demo} {...ext}>
-                  Live <OutIcon />
-                </a>
-              )}
-              {p.github && (
-                <a href={p.github} {...ext}>
-                  Code <OutIcon />
-                </a>
-              )}
-              {p.pypi && (
-                <a href={p.pypi} {...ext}>
-                  PyPI <OutIcon />
-                </a>
-              )}
-            </div>
+            <ProjectLinks project={p} />
           </article>
         ))}
       </div>

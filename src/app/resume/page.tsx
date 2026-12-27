@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { PageHead } from "@/components/PageHead";
 import {
   certifications,
@@ -11,15 +10,27 @@ import {
   projects,
   skills,
 } from "@/lib/data";
+import { pageMeta } from "@/lib/seo";
 import { PrintButton } from "./PrintButton";
 
-export const metadata: Metadata = {
-  title: "Résumé",
-  description: "Résumé of Aditya Mer, full-stack developer and ML engineer in Mumbai.",
-  alternates: { canonical: "/resume" },
-};
+export const metadata = pageMeta({
+  title: "Résumé: full-stack developer and ML engineer",
+  description:
+    "Résumé of Aditya Mer, full-stack developer and ML engineer in Mumbai: experience, client work, research, projects, skills and certifications.",
+  path: "/resume",
+});
 
-function Item({ title, when, sub, items }: { title: React.ReactNode; when?: string; sub?: string; items?: string[] }) {
+function Item({
+  title,
+  when,
+  sub,
+  items,
+}: {
+  title: React.ReactNode;
+  when?: string;
+  sub?: string;
+  items?: string[];
+}) {
   return (
     <div className="cv-item">
       <div className="hd">
@@ -53,7 +64,7 @@ export default function ResumePage() {
         <article className="cv">
           <header className="cv-top">
             <div>
-              <h1>{profile.name}</h1>
+              <p className="cv-name">{profile.name}</p>
               <p className="t">{profile.resumeTitle}</p>
             </div>
             <div className="cv-contact">
