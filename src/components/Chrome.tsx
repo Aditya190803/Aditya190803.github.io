@@ -7,9 +7,9 @@ import { Brand } from "./Site";
 
 const NAV = [
   { href: "/#work", label: "Work", match: "/#work" },
-  { href: "/examples", label: "Examples", match: "/examples" },
   { href: "/projects", label: "Projects", match: "/projects" },
   { href: "/services", label: "Services", match: "/services" },
+  { href: "/examples", label: "Examples", match: "/examples" },
   { href: "/blog", label: "Blog", match: "/blog" },
   { href: "/resume", label: "Résumé", match: "/resume" },
 ];
@@ -32,8 +32,8 @@ export function Header() {
         <nav className="nav" aria-label="Main">
           {links}
         </nav>
-        <Link className="btn btn-ink btn-sm" href="/#contact">
-          Start a project
+        <Link className="btn btn-line btn-sm hdr-cta" href="/#contact">
+          Contact
         </Link>
         {/* Phones: a native popover, so Escape and tapping outside close it without extra code. */}
         <button className="btn btn-line btn-sm menu-btn" type="button" popoverTarget="menu">

@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import {
   clientWork,
   education,
@@ -18,19 +17,66 @@ import { ExampleCard } from "./ExampleCard";
 import { ArrowIcon, DownIcon, GitHubIcon, LockIcon, OutIcon, PlusIcon } from "./icons";
 import { Process } from "./Process";
 import { ProjectLinks } from "./ProjectLinks";
-import { Field } from "./ScrollFx";
 import { Rule, Section, delay } from "./Site";
+import { Squares } from "./Squares";
 
 const ext = { target: "_blank", rel: "noopener" } as const;
 
-/** How far a tall capture travels inside its 16:10 frame (`--pan` in CSS), as a share of its own height. */
-const pan = (height = 1000) =>
-  ({ "--pan": `${(((height - 1000) / height) * 100).toFixed(2)}%` }) as CSSProperties;
+const flierProject = projects.find((p) => p.slug === "flier")!;
+
+/** The stack, as a quiet line of monospaced names. */
+function Tags({ items }: { items: string[] }) {
+  return (
+    <p className="tags mono">
+      {items.map((t) => (
+        <span key={t}>{t}</span>
+      ))}
+    </p>
+  );
+}
+
+/** Flier leads the work: it is the strongest proof on the site. */
+function LeadWork() {
+  const p = flierProject;
+  return (
+    <article className="card lead rv" id="flier">
+      <Link
+        className="shot"
+        href="/projects/flier"
+        aria-label={`${p.title}: read the case study`}
+      >
+        <Image
+          src={p.image!}
+          alt={p.imageAlt ?? p.title}
+          width={1600}
+          height={p.imageHeight ?? 1000}
+          sizes="(max-width: 899px) 90vw, 860px"
+        />
+      </Link>
+      <div className="lead-body">
+        <p className="sector mono">
+          {p.title}, my own product, {p.year}
+        </p>
+        <h3>
+          <span>In production at</span> {flier.usedBy}
+        </h3>
+        <p>{p.description}</p>
+        <p>{p.build}</p>
+        <Tags items={p.technologies} />
+        <div className="links">
+          <Link href="/projects/flier">
+            Read the case study <ArrowIcon />
+          </Link>
+          <ProjectLinks project={p} className="links" />
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export function Hero() {
   return (
     <section className="hero" aria-labelledby="h1">
-      <Field />
       <div>
         <h1 className="name rv mask" id="h1" style={delay(1)}>
           <span>{profile.name}</span>
@@ -38,13 +84,7 @@ export function Hero() {
         <p className="role rv" style={delay(2)}>
           {profile.intro}
         </p>
-        <p className="now mono rv" style={delay(3)}>
-          <span>Currently</span>
-          <b>
-            {profile.current.title} at {profile.current.company}
-          </b>
-        </p>
-        <div className="actions rv" style={delay(4)}>
+        <div className="actions rv" style={delay(3)}>
           <Link className="btn btn-ink" href="#contact">
             Start a project <ArrowIcon />
           </Link>
@@ -53,71 +93,8 @@ export function Hero() {
           </Link>
         </div>
       </div>
-
-      <figure className="flag">
-        <a
-          className="stage"
-          href={flier.url}
-          {...ext}
-          aria-label={`${flier.name}, open ${flier.domain}`}
-        >
-          <div className="win rv" style={delay(3)}>
-            <div className="bar">
-              <i />
-              <i />
-              <i />
-              <span>{flier.domain}</span>
-            </div>
-            {/* Tall capture: the page scrolls inside its window as the visitor scrolls (see "scr" in globals.css). */}
-            <div className="scr">
-              <Image
-                src={flier.image}
-                alt="Flier mail-merge app"
-                width={1600}
-                height={2600}
-                sizes="(max-width: 899px) 80vw, 520px"
-                priority
-              />
-            </div>
-          </div>
-          <div className="phone rv" style={delay(5)}>
-            <div className="scr">
-              <Image
-                src={flier.imageMobile}
-                alt="Flier on a phone"
-                width={585}
-                height={2700}
-                sizes="140px"
-                priority
-              />
-            </div>
-          </div>
-        </a>
-        <figcaption className="flag-cap rv" style={delay(4)}>
-          <div>
-            <p className="eyebrow mono">My product</p>
-            <h2>{flier.name}</h2>
-            <p className="desc">{flier.tagline}</p>
-          </div>
-          <div className="flag-links">
-            <a
-              className="ghlink"
-              href={flier.github}
-              {...ext}
-              aria-label="Flier source code on GitHub"
-              title="Source on GitHub"
-            >
-              <GitHubIcon />
-            </a>
-            <a className="btn btn-line" href={flier.url} {...ext}>
-              Visit {flier.domain} <OutIcon />
-            </a>
-          </div>
-          <p className="usedby">
-            <span className="mono">Used at</span>
-            <b>{flier.usedBy}</b>
-          </p>
-        </figcaption>
+      <figure className="me">
+        <Squares />
       </figure>
     </section>
   );
@@ -128,13 +105,14 @@ export function Work() {
     <Section
       id="work"
       title="Work"
-      sub="Two client sites I designed, built and handed over, and the internal work I do for a firm now."
+      sub="A product in use at a hospital, two client sites I designed, built and handed over, and the internal work I do for a firm now."
     >
+      <LeadWork />
       <div className="clients">
         {clientWork.map((w, i) => (
-          <article className="card rv" style={delay(i)} key={w.slug}>
+          <article className="card rv" id={w.slug} style={delay(i)} key={w.slug}>
             {w.image ? (
-              <a className="shot" href={w.url} {...ext} style={pan(w.imageHeight)}>
+              <a className="shot" href={w.url} {...ext}>
                 <Image
                   src={w.image}
                   alt={`${w.client} website home page`}
@@ -165,6 +143,7 @@ export function Work() {
                 </a>
               )}
               <p className="sum">{w.summary}</p>
+              {w.technologies && <Tags items={w.technologies} />}
             </div>
           </article>
         ))}
@@ -177,8 +156,8 @@ export function Examples() {
   return (
     <Section
       id="examples"
-      title="What I can build"
-      sub="Working examples you can open and use: a finance tool, a product launch page and a small-business website."
+      title="Example builds"
+      sub="Demos I made to show the kind of thing I can build for you. They work, but they are not client projects."
     >
       <div className="cs-grid">
         {examples.map((e, i) => (
@@ -221,6 +200,8 @@ export function Projects() {
               <Link href={`/projects/${p.slug}`}>{p.title}</Link>
             </h3>
             <p>{p.short}</p>
+            {p.build && <p className="sp-build">{p.build}</p>}
+            <Tags items={p.technologies} />
             <ProjectLinks project={p} className="links sp-links" />
           </article>
         ))}
@@ -347,10 +328,9 @@ export function Research() {
 
 export function Faq() {
   return (
-    <section className="sec sec-pad" id="faq" aria-labelledby="faq-h">
+    <section className="sec sec-pad sec-split" id="faq" aria-labelledby="faq-h">
       <Rule />
-      <Field />
-      <div className="faq-grid">
+      <div className="sec-head">
         <div>
           <h2 className="h2 rv mask" id="faq-h">
             <span>FAQ</span>
@@ -359,17 +339,17 @@ export function Faq() {
             Something else on your mind? Ask it on the first call.
           </p>
         </div>
-        <div className="faq">
-          {faqs.map((f) => (
-            <details key={f.q}>
-              <summary>
-                {f.q}
-                <PlusIcon />
-              </summary>
-              <p>{f.a}</p>
-            </details>
-          ))}
-        </div>
+      </div>
+      <div className="sec-body faq">
+        {faqs.map((f) => (
+          <details key={f.q}>
+            <summary>
+              {f.q}
+              <PlusIcon />
+            </summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
       </div>
     </section>
   );

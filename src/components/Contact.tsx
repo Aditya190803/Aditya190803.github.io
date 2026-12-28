@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Fragment, useState, type CSSProperties, type FormEvent } from "react";
 import { profile } from "@/lib/data";
 import { ArrowIcon, CheckIcon, CopyIcon } from "./icons";
-import { Field } from "./ScrollFx";
 import { Rule } from "./Site";
 
 const ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
@@ -81,7 +80,6 @@ export function Contact() {
   return (
     <section className="sec sec-pad" id="contact" aria-labelledby="contact-h">
       <Rule />
-      <Field />
       {/* One wrapper per word so they can rise one after another as the section arrives. */}
       <h2 className="contact-h words" id="contact-h">
         {HEADING.split(" ").map((word, i) => (

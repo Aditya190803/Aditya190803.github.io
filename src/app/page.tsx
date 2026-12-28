@@ -10,12 +10,12 @@ export default function Home() {
       <JsonLd graph={[profilePageLd]} />
       <Hero />
       <Work />
-      <Examples />
       <Projects />
-      <Services />
       <About />
       <Research />
       <LatestPosts />
+      <Services />
+      <Examples />
       <Faq />
       <Contact />
     </>

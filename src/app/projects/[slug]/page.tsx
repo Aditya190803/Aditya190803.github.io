@@ -25,7 +25,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return {};
   return pageMeta({
     title: p.detail.seoTitle,
-    description: p.description,
+    description: p.detail.usedBy
+      ? `Used in production at ${p.detail.usedBy.name}. ${p.description}`
+      : p.description,
     path: `/projects/${p.slug}`,
     image: `/og/${p.slug}.jpg`,
   });
@@ -48,10 +50,21 @@ export default async function ProjectPage({ params }: Props) {
           ),
         ]}
       />
-      <PageHead title={p.title} back={{ href: "/projects", label: "Projects" }}>
+      <PageHead
+        title={p.title}
+        back={{ href: "/projects", label: "Projects" }}
+      >
         {p.description}
       </PageHead>
       <section className="page-body case">
+        {detail.usedBy && (
+          <div className="case-proof">
+            <p className="case-proof-name">
+              <span>In production at</span> {detail.usedBy.name}
+            </p>
+            <p>{detail.usedBy.body}</p>
+          </div>
+        )}
         <ProjectLinks project={p} />
         {p.image && (
           <div className="case-shot">
@@ -116,6 +129,17 @@ export default async function ProjectPage({ params }: Props) {
             <p>{detail.built}</p>
           </div>
         </div>
+        {detail.hire && (
+          <div className="case-hire">
+            <h2>{detail.hire.title}</h2>
+            <div>
+              <p>{detail.hire.body}</p>
+              <Link className="btn btn-ink" href="/#contact">
+                Start a project <ArrowIcon />
+              </Link>
+            </div>
+          </div>
+        )}
         <div className="case-next">
           <div>
             <p className="mono faint">Next project</p>
@@ -123,9 +147,11 @@ export default async function ProjectPage({ params }: Props) {
               {next.title} <ArrowIcon />
             </Link>
           </div>
-          <Link className="btn btn-ink" href="/#contact">
-            Start a project <ArrowIcon />
-          </Link>
+          {!detail.hire && (
+            <Link className="btn btn-ink" href="/#contact">
+              Start a project <ArrowIcon />
+            </Link>
+          )}
         </div>
       </section>
     </>

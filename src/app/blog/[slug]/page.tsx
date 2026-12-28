@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowIcon } from "@/components/icons";
 import { JsonLd } from "@/components/JsonLd";
-import { Field } from "@/components/ScrollFx";
 import { delay } from "@/components/Site";
 import { formatDate, getPost, getPosts } from "@/lib/blog";
 import { profile } from "@/lib/data";
@@ -56,7 +55,6 @@ export default async function PostPage({ params }: Props) {
         ]}
       />
       <header className="page-head">
-        <Field />
         <Link className="crumb mono rv" href="/blog">
           <ArrowIcon />
           Blog

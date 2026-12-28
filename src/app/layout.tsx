@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Inter, Newsreader } from "next/font/google";
 import "./globals.css";
+import { Backdrop } from "@/components/Backdrop";
 import { Header, Reveal } from "@/components/Chrome";
 import { ScrollFx } from "@/components/ScrollFx";
 import { Footer } from "@/components/Site";
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
   ...pageMeta({
     title: "Aditya Mer, freelance full-stack and AI developer in Mumbai",
     description:
-      "Aditya Mer is a freelance full-stack and AI developer in Mumbai and the maker of Flier. He builds websites, online stores and internal tools for organisations and small businesses.",
+      "Portfolio of Aditya Mer, a freelance full-stack and AI developer in Mumbai. Maker of Flier, used in production at Tata Memorial Hospital, plus client websites, online stores and internal tools.",
     path: "/",
   }),
   metadataBase: new URL(profile.url),
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a className="skip" href="#top">
           Skip to content
         </a>
+        <Backdrop />
         <ScrollFx />
         <div className="frame-lines" aria-hidden="true" />
         <Header />
