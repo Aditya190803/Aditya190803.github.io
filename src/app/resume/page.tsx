@@ -52,7 +52,7 @@ function Item({
 export default function ResumePage() {
   const publicWork = clientWork.filter((w) => !w.private);
   return (
-    <>
+    <div className="column column-wide">
       <PageHead title="Résumé">
         My experience, education, research and skills in one place. Print it or save it as a PDF.
       </PageHead>
@@ -173,6 +173,6 @@ export default function ResumePage() {
           </section>
         </article>
       </section>
-    </>
+    </div>
   );
 }

@@ -10,7 +10,7 @@ export const metadata = pageMeta({
 
 export default function PrivacyPage() {
   return (
-    <>
+    <div className="column">
       <PageHead title="Privacy">How the contact form on this site handles your details.</PageHead>
       <section className="page-body legal">
         <div className="legal-body">
@@ -31,6 +31,6 @@ export default function PrivacyPage() {
           <p className="mono faint">Last updated November 2026.</p>
         </div>
       </section>
-    </>
+    </div>
   );
 }

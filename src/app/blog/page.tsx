@@ -18,7 +18,7 @@ export const metadata = {
 export default function BlogPage() {
   const posts = getPosts();
   return (
-    <>
+    <div className="column">
       <JsonLd graph={[breadcrumbLd({ name: "Blog", path: "/blog" })]} />
       <PageHead title="Blog">
         Notes on how I run projects and what I learn building for small businesses.{" "}
@@ -48,6 +48,6 @@ export default function BlogPage() {
           <p className="muted">The first post is on its way.</p>
         )}
       </section>
-    </>
+    </div>
   );
 }
