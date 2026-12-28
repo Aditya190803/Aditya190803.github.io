@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { profile } from "@/lib/data";
-import { Field } from "./ScrollFx";
 
 export function Brand() {
   return (
@@ -34,7 +33,7 @@ export function Section({
   title,
   sub,
   children,
-  className = "sec sec-pad",
+  className = "sec sec-pad sec-split",
 }: {
   id: string;
   title: string;
@@ -45,7 +44,6 @@ export function Section({
   return (
     <section className={className} id={id} aria-labelledby={`${id}-h`}>
       <Rule />
-      <Field />
       <div className="sec-head">
         <div>
           <h2 className="h2 rv mask" id={`${id}-h`}>
@@ -58,7 +56,7 @@ export function Section({
           )}
         </div>
       </div>
-      {children}
+      <div className="sec-body">{children}</div>
     </section>
   );
 }
@@ -70,9 +68,9 @@ export function Footer() {
       <Brand />
       <nav aria-label="Footer">
         <Link href="/#work">Work</Link>
-        <Link href="/examples">Examples</Link>
         <Link href="/projects">Projects</Link>
         <Link href="/services">Services</Link>
+        <Link href="/examples">Examples</Link>
         <Link href="/blog">Blog</Link>
         <Link href="/research">Research</Link>
         <Link href="/resume">Résumé</Link>

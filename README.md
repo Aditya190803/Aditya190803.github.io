@@ -6,11 +6,12 @@ A fast, modern portfolio built with Next.js 16, React 19, Tailwind CSS v4, and F
 - Repo: https://github.com/Aditya190803/Aditya190803.github.io
 
 ## Features
-- Hero, Work, What I can build, Projects, Services, About, Research, Writing, FAQ and Contact sections
+- Hero, Work, Projects, About, Research, Writing, Services, Example builds, FAQ and Contact sections
 - Examples at `/examples`: working demos of what I build, each with a write-up and a live, scaled-down preview (data in `src/lib/examples.ts`)
 - The demos themselves are served from `public/demos/` and labelled as examples, not client work
 - Blog at `/blog` with an RSS feed at `/blog/rss.xml`
 - Animated UI with Framer Motion and a bold, “brutalist” visual style
+- Portrait drawn in squares (`src/components/Squares.tsx`), and boxes down both sides that answer the scroll and the cursor and stay clear of text (`src/components/Backdrop.tsx`)
 - Single-source data model in src/lib/data.ts
 - Clickable research authors with LinkedIn links
 - Static‑ready build (prerendered pages)

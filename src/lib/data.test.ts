@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 // oxlint-disable-next-line vite-plus/prefer-vite-plus-imports -- vite-plus is not a dependency of this repo
 import { expect, test } from "vitest";
 import sitemap from "@/app/sitemap";
-import { clientWork, detailedProjects, homeProjects, projects, services } from "./data";
+import { clientWork, detailedProjects, flier, homeProjects, projects, services } from "./data";
 
 const inPublic = (path: string) => existsSync(`public${path}`);
 
@@ -20,7 +20,13 @@ test("every image the content points to exists", () => {
 
 test("home page projects have a page to link to, a picture and a short line", () => {
   expect(homeProjects.map((p) => p.slug).slice(0, 2)).toEqual(["facets", "openhex"]);
-  for (const p of homeProjects) expect(p.detail && p.image && p.short, p.slug).toBeTruthy();
+  for (const p of homeProjects) expect(p.detail && p.image && p.short && p.build, p.slug).toBeTruthy();
+});
+
+test("Flier leads with where it is used", () => {
+  const p = detailedProjects.find((d) => d.slug === "flier");
+  expect(p?.detail.usedBy?.name).toBe(flier.usedBy);
+  expect(p?.detail.hire && p.image && p.build).toBeTruthy();
 });
 
 test("links between services and projects resolve", () => {

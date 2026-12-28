@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { DemoFrame } from "@/components/DemoFrame";
 import { ArrowIcon, GitHubIcon, OutIcon } from "@/components/icons";
 import { JsonLd } from "@/components/JsonLd";
-import { Field } from "@/components/ScrollFx";
 import { Rule, delay } from "@/components/Site";
 import { profile } from "@/lib/data";
 import { EXAMPLE_NOTE, exampleBySlug, examples } from "@/lib/examples";
@@ -43,7 +42,6 @@ export default async function ExamplePage({ params }: Props) {
         ]}
       />
       <section className="page-head">
-        <Field />
         <Link className="crumb mono rv" href="/examples">
           <ArrowIcon />
           Examples

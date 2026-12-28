@@ -9,6 +9,8 @@ export interface ClientWork {
   url?: string;
   domain?: string;
   summary: string;
+  /** Shown on the card. Leave out when the stack isn't public. */
+  technologies?: string[];
   image?: string;
   /** Pixel height of the (1600px wide) capture; taller than 1000 means it scrolls inside its frame. */
   imageHeight?: number;
@@ -46,6 +48,10 @@ export interface ProjectDetail {
   parts: { title: string; body: string }[];
   built: string;
   status: string;
+  /** Who relies on it; leads the project page. */
+  usedBy?: { name: string; body: string };
+  /** Closing pitch that ties the project to hiring me. */
+  hire?: { title: string; body: string };
   shot?: { src: string; alt: string; width: number; height: number; caption: string };
 }
 
@@ -57,6 +63,8 @@ export interface Project {
   description: string;
   /** Shorter line used on the home page cards. */
   short?: string;
+  /** One line on how it is built, for the home page cards. */
+  build?: string;
   /** Position in the home page "Projects" section (1-based). */
   homeOrder?: number;
   /** Listed on the résumé. */
@@ -106,7 +114,7 @@ export interface Certification {
 export const profile = {
   name: "Aditya Mer",
   /** Last time the main pages changed in substance (sitemap). */
-  updated: "2026-12-27",
+  updated: "2026-12-28",
   role: "Full-stack and AI developer",
   resumeTitle: "Full-stack Developer & ML Engineer",
   location: "Mumbai, India",
@@ -130,14 +138,9 @@ export const profile = {
 export const flier = {
   name: "Flier",
   domain: "sendflier.tech",
-  url: "https://sendflier.tech",
-  github: "https://github.com/Aditya190803/Flier",
   usedBy: "Tata Memorial Hospital",
-  tagline: "Personal emails from a spreadsheet, sent from your own Gmail.",
   summary:
-    "Flier is a mail merge product I designed and built from start to finish. Upload a spreadsheet, write one message, and every recipient gets an email addressed to them, sent through Google's official Gmail API. It is in use at Tata Memorial Hospital.",
-  image: "/work/flier-tall.webp",
-  imageMobile: "/work/flier-mobile-tall.webp",
+    "Flier is a mail merge product I designed and built from start to finish. Upload a spreadsheet, write one message, and every recipient gets an email addressed to them, sent through Google's official Gmail API. It is used in production at Tata Memorial Hospital.",
 } as const;
 
 export const clientWork: ClientWork[] = [
@@ -150,6 +153,7 @@ export const clientWork: ClientWork[] = [
     domain: "iascc.in",
     summary:
       "India's national affiliate of MASCC. The team publishes events, news and research grants themselves through the CMS I built.",
+    technologies: ["Next.js", "Sanity"],
     image: "/work/iascc-tall.webp",
     imageHeight: 2600,
     year: "2025",
@@ -163,6 +167,7 @@ export const clientWork: ClientWork[] = [
     domain: "youniqueindia.co.in",
     summary:
       "A jewellery store that ships across India, with collections, customer sign-in and order tracking.",
+    technologies: ["Next.js", "Sanity", "Razorpay"],
     image: "/work/younique-tall.webp",
     imageHeight: 1500,
   },
@@ -354,7 +359,9 @@ export const projects: Project[] = [
     description:
       "A mail merge tool for Gmail. Upload a spreadsheet, write one message, and every recipient gets an email addressed to them, sent from your own account.",
     featured: true,
-    technologies: ["Next.js", "TypeScript", "Gmail API", "Appwrite"],
+    build:
+      "A Next.js app on the official Gmail API. Google tokens are encrypted at rest, and scheduled campaigns run from Postgres.",
+    technologies: ["Next.js", "TypeScript", "Gmail API", "Postgres", "Appwrite"],
     features: [
       "Spreadsheet upload with any custom fields",
       "Rich text editor and per-recipient preview",
@@ -367,7 +374,7 @@ export const projects: Project[] = [
     demo: "https://sendflier.tech",
     github: "https://github.com/Aditya190803/Flier",
     detail: {
-      seoTitle: "Flier, mail merge for Gmail from a spreadsheet",
+      seoTitle: "Flier, the Gmail mail merge used at Tata Memorial Hospital",
       why: "Sending two hundred people a personal email usually means copy and paste, or a newsletter tool that looks like one. Flier sends ordinary emails from your own Gmail account, each addressed to one person.",
       parts: [
         {
@@ -384,8 +391,16 @@ export const projects: Project[] = [
         },
       ],
       built:
-        "A Next.js app that sends through Google's official Gmail API after a normal Google sign-in, so Flier never sees your password. Google tokens are encrypted at rest.",
-      status: "Live, and in use at Tata Memorial Hospital.",
+        "A Next.js app that sends through Google's official Gmail API after a normal Google sign-in, so Flier never sees your password. Google tokens are encrypted at rest. Scheduled campaigns are kept in Postgres and sent in the background; contacts, templates and attachments live in Appwrite.",
+      status: "Live, and used in production at Tata Memorial Hospital.",
+      usedBy: {
+        name: "Tata Memorial Hospital",
+        body: "I designed and built Flier from start to finish, and I still maintain it.",
+      },
+      hire: {
+        title: "Need a tool like this for your team?",
+        body: "Flier takes the copy and paste out of sending personal emails. If your team has a job like that, tell me how it works today and I'll send a written proposal with a fixed quote.",
+      },
     },
   },
   {
@@ -397,6 +412,8 @@ export const projects: Project[] = [
       "A free, open-source alternative to Ground News. Facets groups reports of the same event from about 100 outlets and shows how the coverage splits between left, center and right.",
     homeOrder: 1,
     short: "See how the same story is covered from the left, center and right.",
+    build:
+      "A scheduled job reads the public feeds and groups articles by the distinctive words their headlines share.",
     featured: true,
     technologies: ["Next.js", "TypeScript", "Postgres", "Clerk"],
     features: [
@@ -447,6 +464,8 @@ export const projects: Project[] = [
       "A simpler, more intuitive web interface for TrueNAS, for people who want good defaults instead of settings to tweak. It is free and open source, and runs on your own NAS with no cloud account.",
     homeOrder: 2,
     short: "A simpler interface for TrueNAS, with the best defaults already picked.",
+    build:
+      "One Go program with its interface built in, talking to TrueNAS over its own JSON-RPC API.",
     featured: true,
     technologies: ["Go", "JSON-RPC", "WebSocket", "Docker"],
     features: [
@@ -496,6 +515,8 @@ export const projects: Project[] = [
     description:
       "A payments dashboard for any business whose books live in TallyPrime: what customers owe, what is due to suppliers, and what is in the bank.",
     short: "Turns TallyPrime books into a dashboard of who owes you and who to pay next.",
+    build:
+      "A Python agent on the Tally PC reads its XML interface and syncs to a Next.js dashboard.",
     homeOrder: 3,
     featured: true,
     technologies: ["Next.js", "TypeScript", "Python", "TallyPrime"],
@@ -641,6 +662,7 @@ export const projects: Project[] = [
     description:
       "Scores a résumé against a job description, points out missing skills, and drafts a cover letter to match.",
     short: "Scores a résumé against a job and drafts the cover letter. 40+ stars on GitHub.",
+    build: "Gemini does the analysis, with rate-limited requests and structured server logs.",
     homeOrder: 4,
     featured: true,
     stat: {
@@ -690,6 +712,8 @@ export const projects: Project[] = [
       "A companion app for WHOOP 4.0 and 5.0 straps. It works out sleep, recovery and strain on your phone, with no account and no subscription.",
     homeOrder: 5,
     short: "Sleep, recovery and strain from a WHOOP strap, worked out on your phone.",
+    build:
+      "Reads the strap over Bluetooth. The protocol and the metric maths have no Android code in them.",
     featured: true,
     technologies: ["Kotlin", "Compose Multiplatform", "Bluetooth LE", "Room"],
     features: [
