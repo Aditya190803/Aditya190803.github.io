@@ -92,13 +92,6 @@ export function Hero() {
             See my work <DownIcon />
           </Link>
         </div>
-        <Link className="proof rv" style={delay(4)} href="/projects/flier">
-          <span className="mono">In production at</span>
-          <b>{flier.usedBy}</b>
-          <span className="proof-by">
-            {flier.name}, a mail merge tool I built <ArrowIcon />
-          </span>
-        </Link>
       </div>
       <figure className="me">
         <Squares />

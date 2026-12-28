@@ -2795,34 +2795,6 @@ a:hover .i-down {
   height: auto;
   margin-left: auto;
 }
-.proof {
-  display: block;
-  max-width: 440px;
-  margin-top: 36px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line-2);
-}
-.proof .mono {
-  color: var(--accent-ink);
-}
-.proof b {
-  display: block;
-  margin: 4px 0 8px;
-  font: 400 clamp(30px, 2.6vw, 36px) / 1.1 var(--serif);
-  letter-spacing: -0.02em;
-}
-.proof:hover b {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-.proof-by {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink-2);
-  font-size: 16px;
-}
 @media (max-width: 899px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
