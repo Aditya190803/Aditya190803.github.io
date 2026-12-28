@@ -10,7 +10,7 @@ const CLEAR = 10;
 const FEATHER = 64;
 /** Everything with words in it, and the portrait. The boxes fade out around these. */
 const TEXT =
-  ".me,h1,h2,h3,h4,p,summary,.mono,.cue,dt,dd,label,figcaption,.when,.links a,.resume-link,.mail,.foot a,.foot span,.how li,.svc li,.cv";
+  ".me,h1,h2,h3,h4,p,summary,.mono,.cue,dt,dd,label,figcaption,.when,.links a,.resume-link,.mail,.foot a,.foot span,li,.cv";
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (n: number) => n * n * (3 - 2 * n);

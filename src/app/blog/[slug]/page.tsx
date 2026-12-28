@@ -37,6 +37,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PostPage({ params }: Props) {
   const p = getPost((await params).slug);
   if (!p) notFound();
+  const posts = getPosts();
+  const next = posts[(posts.findIndex((x) => x.slug === p.slug) + 1) % posts.length];
   const ld = {
     "@type": "BlogPosting",
     headline: p.title,
@@ -69,14 +71,16 @@ export default async function PostPage({ params }: Props) {
       </header>
       {/* Post bodies come from Markdown files in this repository, written by the site owner. */}
       <div className="page-body prose" dangerouslySetInnerHTML={{ __html: p.html }} />
-      <footer className="page-body">
-        <p className="post-foot">
-          Written by {profile.name}, a full-stack and AI developer in Mumbai.{" "}
-          <Link className="cue" href="/#contact">
-            Start a project
-          </Link>
-        </p>
-      </footer>
+      {next.slug !== p.slug && (
+        <footer className="page-body">
+          <div className="post-foot">
+            <p className="mono faint">Read next</p>
+            <Link className="case-next-link" href={`/blog/${next.slug}`}>
+              {next.title} <ArrowIcon />
+            </Link>
+          </div>
+        </footer>
+      )}
     </article>
   );
 }
