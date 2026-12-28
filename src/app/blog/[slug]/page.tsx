@@ -47,7 +47,7 @@ export default async function PostPage({ params }: Props) {
     keywords: p.tags.join(", "),
   };
   return (
-    <article className="post">
+    <article className="column">
       <JsonLd
         graph={[
           ld,
