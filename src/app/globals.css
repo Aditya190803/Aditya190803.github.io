@@ -2713,7 +2713,7 @@ a:hover .i-down {
 .prose{font-size:17px}
 }
 
-/* ===== one system: the portrait (Squares.tsx), the boxes beside the page (Backdrop.tsx),
+/* ===== one system: the chessboard (ChessBoard.tsx), the boxes beside the page (Backdrop.tsx),
    the title on the left with the work on the right, and pictures that arrive in the same ink ===== */
 .backdrop {
   position: fixed;
@@ -2797,35 +2797,105 @@ a:hover .i-down {
   }
 }
 .hero {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 40px;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+  gap: 12px;
+  padding-top: 64px;
   padding-bottom: 0;
 }
+/* name on the left, sentence and buttons on the right, the board across the page */
 .hero > div {
-  padding-bottom: 56px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  gap: 40px;
+  align-items: end;
 }
-.me {
-  position: relative;
-  align-self: end;
+.hero .name {
+  padding-bottom: 0.06em;
+}
+.hero .role {
+  margin-top: 0;
+  max-width: 40ch;
+}
+.hero .actions {
+  margin-top: 24px;
 }
 .me canvas {
   display: block;
   width: 100%;
-  max-width: 620px;
   height: auto;
-  margin-left: auto;
+  aspect-ratio: 8/3;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.me canvas:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 4px;
+}
+.me figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 32px;
+  padding: 8px 0 20px;
+}
+.me button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.likes {
+  font-size: 15px;
+  line-height: 30px;
+  color: var(--ink-3);
+}
+.likes button {
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 5px;
+  transition:
+    color 0.4s,
+    text-decoration-color 0.4s;
+}
+.likes button:hover,
+.likes button[aria-pressed="true"] {
+  color: var(--ink);
+  text-decoration-color: var(--accent);
+}
+.turn {
+  color: var(--ink-3);
+  line-height: 32px;
+}
+.turn button {
+  margin-left: 16px;
+  padding: 4px 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 @media (max-width: 899px) {
   .hero {
-    grid-template-columns: minmax(0, 1fr);
     gap: 32px;
+    padding-top: 40px;
   }
   .hero > div {
-    padding-bottom: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
+  .hero .actions {
+    margin-top: 32px;
+  }
+}
+@media (max-width: 699px) {
   .me canvas {
-    max-width: 420px;
+    max-width: 520px;
     margin-inline: auto;
+    aspect-ratio: 1;
   }
 }
 @media print {
