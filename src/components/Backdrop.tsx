@@ -8,7 +8,7 @@ const CELL = 24;
 /** Clear space around text, and how far the boxes take to come back after it. */
 const CLEAR = 10;
 const FEATHER = 64;
-/** Everything with words in it, and the portrait. The boxes fade out around these. */
+/** Everything with words in it, and the chessboard. The boxes fade out around these. */
 const TEXT =
   ".me,h1,h2,h3,h4,p,summary,.mono,.cue,dt,dd,label,figcaption,.when,.links a,.resume-link,.mail,.foot a,.foot span,li,.cv";
 
@@ -176,7 +176,7 @@ export function Backdrop() {
       const zoom = canvas.getBoundingClientRect().width / width;
       cursor.x = e.clientX / zoom;
       cursor.y = e.clientY / zoom;
-      // Only the outer strips answer; over the content and the portrait the sides stay still.
+      // Only the outer strips answer; over the content and the chessboard the sides stay still.
       const strip = Math.max(120, (width - 1280) / 2 + 48);
       const over = cursor.x < strip || cursor.x > width - strip;
       // Arriving at a side, start where the cursor is.

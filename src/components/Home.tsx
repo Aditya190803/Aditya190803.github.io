@@ -13,12 +13,12 @@ import {
   services,
 } from "@/lib/data";
 import { examples } from "@/lib/examples";
+import { ChessBoard } from "./ChessBoard";
 import { ExampleCard } from "./ExampleCard";
 import { ArrowIcon, DownIcon, GitHubIcon, LockIcon, OutIcon, PlusIcon } from "./icons";
 import { Process } from "./Process";
 import { ProjectLinks } from "./ProjectLinks";
 import { Rule, Section, delay } from "./Site";
-import { Squares } from "./Squares";
 
 const ext = { target: "_blank", rel: "noopener" } as const;
 
@@ -81,21 +81,21 @@ export function Hero() {
         <h1 className="name rv mask" id="h1" style={delay(1)}>
           <span>{profile.name}</span>
         </h1>
-        <p className="role rv" style={delay(2)}>
-          {profile.intro}
-        </p>
-        <div className="actions rv" style={delay(3)}>
-          <Link className="btn btn-ink" href="#contact">
-            Start a project <ArrowIcon />
-          </Link>
-          <Link className="cue" href="#work">
-            See my work <DownIcon />
-          </Link>
+        <div>
+          <p className="role rv" style={delay(2)}>
+            {profile.intro}
+          </p>
+          <div className="actions rv" style={delay(3)}>
+            <Link className="btn btn-ink" href="#contact">
+              Start a project <ArrowIcon />
+            </Link>
+            <Link className="cue" href="#work">
+              See my work <DownIcon />
+            </Link>
+          </div>
         </div>
       </div>
-      <figure className="me">
-        <Squares />
-      </figure>
+      <ChessBoard />
     </section>
   );
 }
